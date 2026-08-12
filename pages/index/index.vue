@@ -360,7 +360,7 @@ export default {
     loadNotices() {
       return getHomeNotices().then(res => {
         this.notices = (res || []).slice(0, 3)
-        this.loadUnreadCount()
+        return this.loadUnreadCount()
       }).catch(err => {
         console.error('加载公告失败', err)
         this.notices = []
@@ -386,26 +386,10 @@ export default {
       })
     },
 
-    loadData() {
-      // 模拟加载用户缴费状态
-      this.loadPaymentStatus()
-    },
-
-    loadPaymentStatus() {
-      // 模拟检查物业费状态
-      const dueDate = new Date()
-      dueDate.setDate(dueDate.getDate() + 5)
-
-      if (dueDate.getTime() < Date.now()) {
-        this.propertyFeeStatus = 'overdue'
-      } else {
-        this.propertyFeeStatus = 'normal'
-      }
-    },
-
     loadUnreadCount() {
       // 模拟获取未读消息数量
       this.unreadCount = this.notices.filter(n => !n.read).length
+      return this.unreadCount
     },
 
     onSearchInput(e) {
@@ -574,6 +558,7 @@ export default {
     padding: 60rpx 0;
     background: linear-gradient(150deg, #ffffff 0%, #ffffff 50%, #e4edf9 100%);
     border-radius: 24rpx;
+    box-shadow: 0 4rpx 20rpx rgba(59, 85, 152, 0.08);
 
     .empty-text {
       margin-top: 16rpx;
