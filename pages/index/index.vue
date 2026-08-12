@@ -191,7 +191,7 @@
       </view>
     </view>
     <!-- 无动态时显示空状态 -->
-    <view class="activity-section" v-else-if="activities.length === 0">
+    <view class="activity-section" v-if="activities.length === 0">
       <view class="section-header">
         <text class="section-title">邻里动态</text>
         <text class="more-text" @click="goToCommunity">更多 ></text>
