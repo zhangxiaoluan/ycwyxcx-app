@@ -1,16 +1,36 @@
 <template>
   <view class="home-page" :style="{ paddingTop: statusBarHeight + navBarHeight + 'px' }">
 
-    <!-- 顶部导航 -->
-    <view class="header">
-      <view class="welcome-section">
-        <text class="welcome-text">欢迎回家，</text>
-        <text class="location-text">{{ currentLocation }}</text>
-      </view>
-      <view class="header-actions">
+    <!-- 顶部状态卡 -->
+    <view class="status-card">
+      <view class="status-header">
+        <view class="welcome-section">
+          <text class="welcome-text">欢迎回家，</text>
+          <text class="location-text">{{ summary.currentLocation }}</text>
+        </view>
         <view class="notification-btn" @click="goToNotifications">
           <u-icon name="bell" size="20" color="#333"></u-icon>
-          <view class="notification-badge" v-if="unreadCount > 0"></view>
+          <view class="notification-badge" v-if="summary.unreadNoticeCount > 0"></view>
+        </view>
+      </view>
+      <view class="status-stats">
+        <view class="stat-item" @click="goToPayments">
+          <text class="stat-value" :class="{ 'active': summary.paymentStatus.pending }">
+            {{ summary.paymentStatus.pending ? '¥' + summary.paymentStatus.amount : '已缴清' }}
+          </text>
+          <text class="stat-label">待缴费</text>
+        </view>
+        <view class="stat-item" @click="goToRepairs">
+          <text class="stat-value" :class="{ 'active': summary.repairStats.pending > 0 }">
+            {{ summary.repairStats.pending + summary.repairStats.processing }}
+          </text>
+          <text class="stat-label">报修中</text>
+        </view>
+        <view class="stat-item" @click="goToNotices">
+          <text class="stat-value" :class="{ 'active': summary.unreadNoticeCount > 0 }">
+            {{ summary.unreadNoticeCount }}
+          </text>
+          <text class="stat-label">未读通知</text>
         </view>
       </view>
     </view>
@@ -174,7 +194,7 @@
 </template>
 
 <script>
-import {articleCarousel} from "@/api/list/home";
+import {articleCarousel, homeSummary} from "@/api/list/home";
 export default {
   data() {
     return {
@@ -190,6 +210,12 @@ export default {
         pending: 2,
         processing: 3,
         completed: 15
+      },
+      summary: {
+        currentLocation: '智慧小区 A 区',
+        paymentStatus: { pending: false, amount: 0 },
+        repairStats: { pending: 0, processing: 0 },
+        unreadNoticeCount: 0
       },
       banners: [
         // {
@@ -244,6 +270,7 @@ export default {
   onLoad() {},
   onShow() {
     this.getStatusBarHeight()
+    this.loadSummary()
     this.loadData()
     this.initBannerImages()
     this.loadUnreadCount()
@@ -264,6 +291,21 @@ export default {
         }
       }
       // #endif
+    },
+
+    loadSummary() {
+      homeSummary().then(res => {
+        if (res) {
+          this.summary = {
+            currentLocation: res.currentLocation || '智慧小区 A 区',
+            paymentStatus: res.paymentStatus || { pending: false, amount: 0 },
+            repairStats: res.repairStats || { pending: 0, processing: 0 },
+            unreadNoticeCount: res.unreadNoticeCount || 0
+          }
+        }
+      }).catch(() => {
+        // 保持默认空状态，避免页面白屏
+      })
     },
 
     initBannerImages() {
@@ -433,35 +475,37 @@ export default {
   position: relative;
 
 
-  .header {
-    background: transparent;
-    padding: 35rpx;
-    color: #333;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10rpx;
+  .status-card {
+    margin: 0 35rpx 30rpx;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 24rpx;
+    padding: 30rpx;
+    box-shadow: 0 4rpx 20rpx rgba(59, 85, 152, 0.08);
 
-    .welcome-section {
-      .welcome-text {
-        display: block;
-        font-size: 28rpx;
-        color: #666;
-        margin-bottom: 4rpx;
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25rpx;
+
+      .welcome-section {
+        .welcome-text {
+          display: block;
+          font-size: 26rpx;
+          color: #666;
+          margin-bottom: 4rpx;
+        }
+        .location-text {
+          font-size: 36rpx;
+          font-weight: 700;
+          color: #333;
+        }
       }
 
-      .location-text {
-        font-size: 36rpx;
-        font-weight: 700;
-        color: #333;
-      }
-    }
-
-    .header-actions {
       .notification-btn {
         width: 60rpx;
         height: 60rpx;
-        background: rgb(159, 159, 159, 0.1);
+        background: rgba(159, 159, 159, 0.1);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -473,15 +517,43 @@ export default {
           top: 0;
           right: 2rpx;
           background: #f5222d;
-          color: white;
           width: 15rpx;
           height: 15rpx;
-          //font-size: 18rpx;
-          //padding: 2rpx 6rpx;
           border-radius: 10rpx;
-          //min-width: 16rpx;
-          text-align: center;
-          //border: 2rpx solid white;
+        }
+      }
+    }
+
+    .status-stats {
+      display: flex;
+      justify-content: space-around;
+
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 16rpx 24rpx;
+        border-radius: 16rpx;
+        background: rgba(240, 244, 248, 0.6);
+
+        &:active {
+          background: rgba(59, 85, 152, 0.08);
+        }
+
+        .stat-value {
+          font-size: 32rpx;
+          font-weight: 700;
+          color: #999;
+          margin-bottom: 6rpx;
+
+          &.active {
+            color: #ff6b35;
+          }
+        }
+
+        .stat-label {
+          font-size: 22rpx;
+          color: #666;
         }
       }
     }
