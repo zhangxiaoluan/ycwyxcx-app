@@ -73,28 +73,27 @@
       </swiper>
     </view>
 
-    <!-- 四大核心功能入口 -->
+    <!-- 核心功能入口 -->
     <view class="core-functions-section">
       <view class="section-header">
         <text class="section-title">服务中心</text>
       </view>
       <view class="function-grid">
+        <view class="function-card payment" @click="goToPayments">
+          <view class="function-icon">
+            <view class="icon-bg payment-bg">
+              <u-icon name="coupon" size="24" color="#fff"></u-icon>
+            </view>
+          </view>
+          <text class="function-title">物业缴费</text>
+          <text class="function-subtitle">
+            {{ summary.paymentStatus.pending ? '本月待缴 ¥' + summary.paymentStatus.amount : '已缴清' }}
+          </text>
+          <view class="function-badge" v-if="summary.paymentStatus.pending">
+            <text>待缴费</text>
+          </view>
+        </view>
 
-        <!-- 缴费管理 -->
-<!--        <view class="function-card payment" @click="goToPayments">-->
-<!--          <view class="function-icon">-->
-<!--            <view class="icon-bg payment-bg">-->
-<!--              <u-icon name="coupon" size="24" color="#fff"></u-icon>-->
-<!--            </view>-->
-<!--          </view>-->
-<!--          <text class="function-title">缴费管理</text>-->
-<!--          <text class="function-subtitle">4项费用</text>-->
-<!--          <view class="function-badge" v-if="propertyFeeStatus === 'overdue'">-->
-<!--            <text>待缴费</text>-->
-<!--          </view>-->
-<!--        </view>-->
-
-        <!-- 保修服务 -->
         <view class="function-card repair" @click="goToRepairs">
           <view class="function-icon">
             <view class="icon-bg repair-bg">
@@ -102,13 +101,12 @@
             </view>
           </view>
           <text class="function-title">报修服务</text>
-          <text class="function-subtitle">{{ repairStats.pending }}个待处理</text>
-          <view class="function-badge" v-if="repairStats.pending > 0">
+          <text class="function-subtitle">{{ summary.repairStats.pending + summary.repairStats.processing }}个处理中</text>
+          <view class="function-badge" v-if="summary.repairStats.pending > 0">
             <text>待处理</text>
           </view>
         </view>
 
-        <!-- 公告通知 -->
         <view class="function-card notice" @click="goToNotices">
           <view class="function-icon">
             <view class="icon-bg notice-bg">
@@ -116,21 +114,30 @@
             </view>
           </view>
           <text class="function-title">公告通知</text>
-          <text class="function-subtitle">{{ unreadCount }}条未读</text>
-          <view class="function-badge" v-if="unreadCount > 0">
+          <text class="function-subtitle">{{ summary.unreadNoticeCount }}条未读</text>
+          <view class="function-badge" v-if="summary.unreadNoticeCount > 0">
             <text>新消息</text>
           </view>
         </view>
 
-        <!-- 便民服务 -->
+        <view class="function-card community" @click="goToCommunity">
+          <view class="function-icon">
+            <view class="icon-bg community-bg">
+              <u-icon name="home" size="24" color="#fff"></u-icon>
+            </view>
+          </view>
+          <text class="function-title">社区动态</text>
+          <text class="function-subtitle">邻里新鲜事</text>
+        </view>
+
         <view class="function-card convenience" @click="goToConvenience">
           <view class="function-icon">
             <view class="icon-bg convenience-bg">
               <u-icon name="grid" size="24" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">便民服务</text>
-          <text class="function-subtitle">6项服务</text>
+          <text class="function-title">周边服务</text>
+          <text class="function-subtitle">6项便民服务</text>
         </view>
       </view>
     </view>
@@ -456,6 +463,12 @@ export default {
       uni.navigateTo({ url: '/subpackages/convenience/services/index' })
     },
 
+    goToCommunity() {
+      uni.navigateTo({
+        url: '/subpackages/community/activity-list/index'
+      })
+    },
+
     openChat() {
       uni.navigateTo({
         url: '/pages/service/customer-service'
@@ -731,6 +744,10 @@ export default {
             }
 
             &.notice-bg {
+              background: linear-gradient(135deg, rgba(7, 193, 96, 0.3), rgba(76, 175, 80, 0.6));
+            }
+
+            &.community-bg {
               background: linear-gradient(135deg, rgba(7, 193, 96, 0.3), rgba(76, 175, 80, 0.6));
             }
 
