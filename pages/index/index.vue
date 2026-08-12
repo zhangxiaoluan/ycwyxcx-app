@@ -159,21 +159,50 @@
     </view>
 
     <!-- 社区公告预览 -->
-<!--    <view class="notice-preview-section">-->
-<!--      <view class="section-header">-->
-<!--        <text class="section-title">社区公告</text>-->
-<!--        <text class="more-text" @click="goToNotices">查看全部 ></text>-->
-<!--      </view>-->
-<!--      <view class="notice-preview-list">-->
-<!--        <view class="notice-preview-item" v-for="notice in notices.slice(0, 3)" :key="notice.id" @click="goToNoticeDetail(notice)">-->
-<!--          <view class="notice-dot" :class="{ unread: !notice.read }"></view>-->
-<!--          <view class="notice-preview-content">-->
-<!--            <text class="notice-preview-title">{{ notice.title }}</text>-->
-<!--            <text class="notice-preview-time">{{ notice.time }}</text>-->
-<!--          </view>-->
-<!--        </view>-->
-<!--      </view>-->
-<!--    </view>-->
+    <view class="notice-preview-section" v-if="notices.length > 0">
+      <view class="section-header">
+        <text class="section-title">社区公告</text>
+        <text class="more-text" @click="goToNotices">查看全部 ></text>
+      </view>
+      <view class="notice-preview-list">
+        <view class="notice-preview-item" v-for="notice in notices" :key="notice.id" @click="goToNoticeDetail(notice)">
+          <view class="notice-dot" :class="{ unread: !notice.read }"></view>
+          <view class="notice-preview-content">
+            <text class="notice-preview-title">{{ notice.title }}</text>
+            <text class="notice-preview-time">{{ notice.publishTime || notice.createTime }}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 邻里动态 -->
+    <view class="activity-section" v-if="activities.length > 0">
+      <view class="section-header">
+        <text class="section-title">邻里动态</text>
+        <text class="more-text" @click="goToCommunity">更多 ></text>
+      </view>
+      <view class="activity-list">
+        <view class="activity-card" v-for="activity in activities" :key="activity.id" @click="goToActivityDetail(activity)">
+          <view class="activity-header">
+            <image class="activity-avatar" :src="activity.avatar || '/static/logo.png'" mode="aspectFill"></image>
+            <view class="activity-meta">
+              <text class="activity-author">{{ activity.authorName || activity.nickname || '邻里用户' }}</text>
+              <text class="activity-time">{{ activity.publishTime || activity.createTime }}</text>
+            </view>
+          </view>
+          <text class="activity-content">{{ activity.summary || activity.title || activity.content }}</text>
+          <view class="activity-images" v-if="activity.images && activity.images.length">
+            <image
+              v-for="(img, idx) in activity.images.slice(0, 3)"
+              :key="idx"
+              :src="img"
+              mode="aspectFill"
+              class="activity-image"
+            ></image>
+          </view>
+        </view>
+      </view>
+    </view>
 
     <!-- 联系客服 -->
 <!--    <view class="contact-section">-->
@@ -201,7 +230,7 @@
 </template>
 
 <script>
-import {articleCarousel, homeSummary} from "@/api/list/home";
+import {articleCarousel, homeSummary, getHomeNotices, getHomeActivities} from "@/api/list/home";
 export default {
   data() {
     return {
@@ -249,29 +278,8 @@ export default {
         // { id: 6, name: '车辆管理', icon: 'car', color: '#ff6b35', bgColor: 'rgba(255, 107, 53, 0.1)' },
         { id: 7, name: '安保打卡', icon: 'map', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.1)' }
       ],
-      notices: [
-        {
-          id: 1,
-          title: '物业费缴费提醒',
-          time: '2小时前',
-          type: 'payment',
-          read: false
-        },
-        {
-          id: 2,
-          title: '停水通知：明日维修',
-          time: '1天前',
-          type: 'maintenance',
-          read: false
-        },
-        {
-          id: 3,
-          title: '社区联欢活动报名',
-          time: '3天前',
-          type: 'activity',
-          read: true
-        }
-      ]
+      notices: [],
+      activities: []
     }
   },
   onLoad() {},
@@ -281,6 +289,8 @@ export default {
     this.loadData()
     this.initBannerImages()
     this.loadUnreadCount()
+    this.loadNotices()
+    this.loadActivities()
   },
   methods: {
     getStatusBarHeight() {
@@ -312,6 +322,24 @@ export default {
         }
       }).catch(() => {
         // 保持默认空状态，避免页面白屏
+      })
+    },
+
+    loadNotices() {
+      getHomeNotices().then(res => {
+        this.notices = (res || []).slice(0, 3)
+      }).catch(() => {
+        this.notices = []
+      })
+    },
+
+    loadActivities() {
+      getHomeActivities().then(res => {
+        // 后端返回 IPage 结构，records 在 result.records 中
+        const records = res && res.records ? res.records : (Array.isArray(res) ? res : [])
+        this.activities = records.slice(0, 4)
+      }).catch(() => {
+        this.activities = []
       })
     },
 
@@ -433,7 +461,13 @@ export default {
 
     goToNoticeDetail(notice) {
       uni.navigateTo({
-        url: `/subpackages/community/notice/notice-detail?id=${notice.id}`
+        url: `/subpackages/community/notice/notice?id=${notice.id}`
+      })
+    },
+
+    goToActivityDetail(activity) {
+      uni.navigateTo({
+        url: `/subpackages/home/article-detail?id=${activity.id}`
       })
     },
 
@@ -879,6 +913,97 @@ export default {
           padding-left: 25rpx;
           padding-right: 25rpx;
           border-radius: 12rpx;
+        }
+      }
+    }
+  }
+
+  .activity-section {
+    padding: 0 35rpx 40rpx;
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25rpx;
+
+      .section-title {
+        font-size: 32rpx;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .more-text {
+        font-size: 26rpx;
+        color: #3b5598;
+      }
+    }
+
+    .activity-list {
+      .activity-card {
+        background: linear-gradient(150deg, #ffffff 0%, #ffffff 50%, #e4edf9 100%);
+        border-radius: 24rpx;
+        padding: 25rpx;
+        margin-bottom: 20rpx;
+
+        &:active {
+          transform: scale(0.98);
+        }
+
+        .activity-header {
+          display: flex;
+          align-items: center;
+          margin-bottom: 16rpx;
+
+          .activity-avatar {
+            width: 64rpx;
+            height: 64rpx;
+            border-radius: 32rpx;
+            margin-right: 16rpx;
+            background: #f0f4f8;
+          }
+
+          .activity-meta {
+            display: flex;
+            flex-direction: column;
+
+            .activity-author {
+              font-size: 28rpx;
+              font-weight: 600;
+              color: #333;
+            }
+
+            .activity-time {
+              font-size: 22rpx;
+              color: #999;
+            }
+          }
+        }
+
+        .activity-content {
+          display: block;
+          font-size: 28rpx;
+          color: #333;
+          line-height: 1.5;
+          margin-bottom: 16rpx;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+        }
+
+        .activity-images {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 12rpx;
+
+          .activity-image {
+            width: 100%;
+            height: 180rpx;
+            border-radius: 12rpx;
+            background: #f0f4f8;
+          }
         }
       }
     }
