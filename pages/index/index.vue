@@ -1,6 +1,12 @@
 <template>
   <view class="home-page" :style="{ paddingTop: statusBarHeight + navBarHeight + 'px' }">
 
+    <!-- 页面加载中 -->
+    <view class="page-loading" v-if="isLoading && banners.length === 0 && notices.length === 0 && activities.length === 0">
+      <u-loading-icon size="36" color="#3b5598"></u-loading-icon>
+      <text class="loading-text">加载中...</text>
+    </view>
+
     <!-- 顶部状态卡 -->
     <view class="status-card">
       <view class="status-header">
@@ -174,6 +180,16 @@
         </view>
       </view>
     </view>
+    <!-- 无公告时显示空状态 -->
+    <view class="notice-preview-section" v-else-if="notices.length === 0">
+      <view class="section-header">
+        <text class="section-title">社区公告</text>
+      </view>
+      <view class="empty-state">
+        <u-icon name="info-circle" size="40" color="#ccc"></u-icon>
+        <text class="empty-text">暂无公告</text>
+      </view>
+    </view>
 
     <!-- 邻里动态 -->
     <view class="activity-section" v-if="activities.length > 0">
@@ -279,18 +295,19 @@ export default {
         { id: 7, name: '安保打卡', icon: 'map', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.1)' }
       ],
       notices: [],
-      activities: []
+      activities: [],
+      isLoading: false
     }
   },
   onLoad() {},
   onShow() {
     this.getStatusBarHeight()
-    this.loadSummary()
-    this.loadData()
-    this.initBannerImages()
-    this.loadUnreadCount()
-    this.loadNotices()
-    this.loadActivities()
+    this.refreshHomeData()
+  },
+  onPullDownRefresh() {
+    this.refreshHomeData(() => {
+      uni.stopPullDownRefresh()
+    })
   },
   methods: {
     getStatusBarHeight() {
@@ -310,8 +327,23 @@ export default {
       // #endif
     },
 
+    refreshHomeData(callback) {
+      this.isLoading = true
+      Promise.all([
+        this.loadSummary(),
+        this.initBannerImages(),
+        this.loadNotices(),
+        this.loadActivities()
+      ]).finally(() => {
+        this.isLoading = false
+        if (typeof callback === 'function') {
+          callback()
+        }
+      })
+    },
+
     loadSummary() {
-      homeSummary().then(res => {
+      return homeSummary().then(res => {
         if (res) {
           this.summary = {
             currentLocation: res.currentLocation || '智慧小区 A 区',
@@ -320,37 +352,37 @@ export default {
             unreadNoticeCount: res.unreadNoticeCount || 0
           }
         }
-      }).catch(() => {
-        // 保持默认空状态，避免页面白屏
+      }).catch(err => {
+        console.error('加载首页摘要失败', err)
       })
     },
 
     loadNotices() {
-      getHomeNotices().then(res => {
+      return getHomeNotices().then(res => {
         this.notices = (res || []).slice(0, 3)
-      }).catch(() => {
+        this.loadUnreadCount()
+      }).catch(err => {
+        console.error('加载公告失败', err)
         this.notices = []
       })
     },
 
     loadActivities() {
-      getHomeActivities().then(res => {
-        // 后端返回 IPage 结构，records 在 result.records 中
+      return getHomeActivities().then(res => {
         const records = res && res.records ? res.records : (Array.isArray(res) ? res : [])
         this.activities = records.slice(0, 4)
-      }).catch(() => {
+      }).catch(err => {
+        console.error('加载动态失败', err)
         this.activities = []
       })
     },
 
     initBannerImages() {
-      articleCarousel().then(response => {
-        console.log(response);
-        // 初始化banner图片加载状态
+      return articleCarousel().then(response => {
         this.banners = response || []
-        // this.banners.forEach((banner, index) => {
-        //   this.$set(this.imageLoaded, index, false)
-        // })
+      }).catch(err => {
+        console.error('加载轮播失败', err)
+        this.banners = []
       })
     },
 
@@ -521,6 +553,34 @@ export default {
   min-height: 100vh;
   position: relative;
 
+  .page-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60rpx 0;
+
+    .loading-text {
+      margin-top: 16rpx;
+      font-size: 26rpx;
+      color: #999;
+    }
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60rpx 0;
+    background: linear-gradient(150deg, #ffffff 0%, #ffffff 50%, #e4edf9 100%);
+    border-radius: 24rpx;
+
+    .empty-text {
+      margin-top: 16rpx;
+      font-size: 26rpx;
+      color: #999;
+    }
+  }
 
   .status-card {
     margin: 0 35rpx 30rpx;
