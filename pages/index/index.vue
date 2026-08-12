@@ -41,44 +41,6 @@
       </view>
     </view>
 
-<!--    &lt;!&ndash; 搜索栏 &ndash;&gt;-->
-<!--    <view class="search-section">-->
-<!--      <view class="search-box">-->
-<!--        <u-icon name="search" size="20" color="#999"></u-icon>-->
-<!--        <input-->
-<!--          class="search-input"-->
-<!--          placeholder="搜索功能和服务"-->
-<!--          @input="onSearchInput"-->
-<!--        />-->
-<!--      </view>-->
-<!--    </view>-->
-
-    <!-- 轮播图 -->
-    <view class="banner-section">
-      <swiper
-        class="banner-swiper"
-        :autoplay="true"
-        :interval="4000"
-        :circular="true"
-        :duration="500"
-        indicator-dots
-        indicator-color="rgba(255,255,255,0.5)"
-        indicator-active-color="#3b5598"
-        @change="onBannerChange"
-      >
-        <swiper-item v-for="(banner, index) in banners" :key="index">
-          <view class="banner-item" @click="onBannerClick(banner)">
-            <image :src="banner.imageUrl" mode="aspectFill" class="banner-image" :class="{ 'loading': !imageLoaded[index] }" @load="onImageLoad(index)"></image>
-            <view class="banner-content">
-              <!-- <view class="banner-type" :class="banner.type">{{ getTypeText(banner.type) }}</view>-->
-              <text class="banner-title">{{ banner.title }}</text>
-              <text class="banner-desc">{{ banner.publishTime }}</text>
-            </view>
-          </view>
-        </swiper-item>
-      </swiper>
-    </view>
-
     <!-- 核心功能入口 -->
     <view class="core-functions-section">
       <view class="section-header">
@@ -148,20 +110,29 @@
       </view>
     </view>
 
-    <!-- 便民服务 -->
-    <view class="convenience-section">
-      <view class="section-header">
-        <text class="section-title">其他服务</text>
-        <!--  <text class="more-text" @click="goToConvenience">查看全部 ></text>  -->
-      </view>
-      <view class="service-grid">
-        <view class="service-item" v-for="service in convenienceServices.slice(0, 8)" :key="service.id" @click="goToService(service)">
-          <view class="service-icon">
-            <u-icon :name="service.icon" size="24" :color="service.color"></u-icon>
+    <!-- 轮播图 -->
+    <view class="banner-section">
+      <swiper
+        class="banner-swiper"
+        :autoplay="true"
+        :interval="4000"
+        :circular="true"
+        :duration="500"
+        indicator-dots
+        indicator-color="rgba(255,255,255,0.5)"
+        indicator-active-color="#3b5598"
+        @change="onBannerChange"
+      >
+        <swiper-item v-for="(banner, index) in banners" :key="index">
+          <view class="banner-item" @click="onBannerClick(banner)">
+            <image :src="banner.imageUrl" mode="aspectFill" class="banner-image" :class="{ 'loading': !imageLoaded[index] }" @load="onImageLoad(index)"></image>
+            <view class="banner-content">
+              <text class="banner-title">{{ banner.title }}</text>
+              <text class="banner-desc">{{ banner.publishTime }}</text>
+            </view>
           </view>
-          <text class="service-name">{{ service.name }}</text>
-        </view>
-      </view>
+        </swiper-item>
+      </swiper>
     </view>
 
     <!-- 社区公告预览 -->
@@ -219,29 +190,18 @@
         </view>
       </view>
     </view>
+    <!-- 无动态时显示空状态 -->
+    <view class="activity-section" v-else-if="activities.length === 0">
+      <view class="section-header">
+        <text class="section-title">邻里动态</text>
+        <text class="more-text" @click="goToCommunity">更多 ></text>
+      </view>
+      <view class="empty-state">
+        <u-icon name="info-circle" size="40" color="#ccc"></u-icon>
+        <text class="empty-text">暂无邻里动态</text>
+      </view>
+    </view>
 
-    <!-- 联系客服 -->
-<!--    <view class="contact-section">-->
-<!--      <view class="contact-card">-->
-<!--        <view class="contact-info">-->
-<!--          <u-icon name="home" size="24" color="#3b5598"></u-icon>-->
-<!--          <view class="contact-details">-->
-<!--            <text class="contact-title">7x24小时客服</text>-->
-<!--            <text class="contact-phone">400-123-4567</text>-->
-<!--          </view>-->
-<!--        </view>-->
-<!--        <view class="contact-buttons">-->
-<!--          <button class="contact-btn call" @click="makePhoneCall">-->
-<!--            <u-icon name="phone" size="16" color="#fff"></u-icon>-->
-<!--            <text>电话</text>-->
-<!--          </button>-->
-<!--          <button class="contact-btn chat" @click="openChat">-->
-<!--            <u-icon name="home" size="16" color="#fff"></u-icon>-->
-<!--            <text>在线</text>-->
-<!--          </button>-->
-<!--        </view>-->
-<!--      </view>-->
-<!--    </view>-->
   </view>
 </template>
 
@@ -252,48 +212,15 @@ export default {
     return {
       statusBarHeight: 0,
       navBarHeight: 0,
-      currentLocation: '智慧小区A区',
-      unreadCount: 3,
-      searchKeyword: '',
       currentBannerIndex: 0,
       imageLoaded: {},
-      propertyFeeStatus: 'normal',
-      repairStats: {
-        pending: 2,
-        processing: 3,
-        completed: 15
-      },
       summary: {
         currentLocation: '智慧小区 A 区',
         paymentStatus: { pending: false, amount: 0 },
         repairStats: { pending: 0, processing: 0 },
         unreadNoticeCount: 0
       },
-      banners: [
-        // {
-        //   id: 1,
-        //   image: 'https://picsum.photos/360/166?id=1',
-        //   title: '物业费缴费优惠活动',
-        //   desc: '本月缴费享9折优惠',
-        //   url: '/pages/payment/property-fee',
-        //   type: 'promotion'
-        // },
-      ],
-      quickRepairItems: [
-        { id: 1, name: '水电维修', icon: 'zap', color: '#ff6b35' },
-        { id: 2, name: '空调维修', icon: 'wind', color: '#07c160' },
-        { id: 3, name: '管道漏水', icon: 'droplet', color: '#3b5598' },
-        { id: 4, name: '门锁维修', icon: 'lock', color: '#9c27b0' }
-      ],
-      convenienceServices: [
-        // { id: 1, name: '访客登记', icon: 'home', color: '#3b5598', bgColor: 'rgba(59, 85, 152, 0.1)' },
-        // { id: 2, name: '快递代收', icon: 'home', color: '#ff6b35', bgColor: 'rgba(255, 107, 53, 0.1)' },
-        { id: 3, name: '社区活动', icon: 'home', color: '#07c160', bgColor: 'rgba(7, 193, 96, 0.1)' },
-        // { id: 4, name: '周边商家', icon: 'home', color: '#f5222d', bgColor: 'rgba(245, 34, 45, 0.1)' },
-        // { id: 5, name: '家政服务', icon: 'home', color: '#9c27b0', bgColor: 'rgba(156, 39, 176, 0.1)' },
-        // { id: 6, name: '车辆管理', icon: 'car', color: '#ff6b35', bgColor: 'rgba(255, 107, 53, 0.1)' },
-        { id: 7, name: '安保打卡', icon: 'map', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.1)' }
-      ],
+      banners: [],
       notices: [],
       activities: [],
       isLoading: false
@@ -360,7 +287,6 @@ export default {
     loadNotices() {
       return getHomeNotices().then(res => {
         this.notices = (res || []).slice(0, 3)
-        return this.loadUnreadCount()
       }).catch(err => {
         console.error('加载公告失败', err)
         this.notices = []
@@ -369,6 +295,7 @@ export default {
 
     loadActivities() {
       return getHomeActivities().then(res => {
+        // 后端返回分页对象，实际列表数据在 records 字段中
         const records = res && res.records ? res.records : (Array.isArray(res) ? res : [])
         this.activities = records.slice(0, 4)
       }).catch(err => {
@@ -384,16 +311,6 @@ export default {
         console.error('加载轮播失败', err)
         this.banners = []
       })
-    },
-
-    loadUnreadCount() {
-      // 模拟获取未读消息数量
-      this.unreadCount = this.notices.filter(n => !n.read).length
-      return this.unreadCount
-    },
-
-    onSearchInput(e) {
-      this.searchKeyword = e.detail.value
     },
 
     onBannerClick(banner) {
@@ -416,16 +333,6 @@ export default {
       this.$set(this.imageLoaded, index, true)
     },
 
-    getTypeText(type) {
-      const typeMap = {
-        promotion: '优惠',
-        activity: '活动',
-        announcement: '公告',
-        service: '服务'
-      }
-      return typeMap[type] || '推荐'
-    },
-
     // 导航方法
     goToNotifications() {
       uni.navigateTo({
@@ -433,10 +340,15 @@ export default {
       })
     },
 
-
     goToPayments() {
       uni.navigateTo({
-        url: '/pages/payment/payment-list'
+        url: '/pages/payment/payment-list',
+        fail: () => {
+          uni.showToast({
+            title: '即将上线',
+            icon: 'none'
+          })
+        }
       })
     },
 
@@ -444,35 +356,6 @@ export default {
       uni.navigateTo({
         url: '/subpackages/repair/list'
       })
-    },
-
-    goToService(service) {
-      // 根据服务类型跳转到对应页面
-      switch(service.name) {
-        case '访客登记':
-          uni.navigateTo({ url: '/subpackages/visitor/visitor-register' })
-          break
-        case '快递代收':
-          uni.navigateTo({ url: '/subpackages/express/express-list' })
-          break
-        case '社区活动':
-          uni.navigateTo({ url: '/subpackages/community/activity-list/index' })
-          break
-        case '周边商家':
-          uni.navigateTo({ url: '/subpackages/business/business-list' })
-          break
-        case '家政服务':
-          uni.navigateTo({ url: '/subpackages/services/housekeeping' })
-          break
-        case '车辆管理':
-          uni.navigateTo({ url: '/subpackages/vehicle/vehicle-manage' })
-          break
-        case '安保打卡':
-          uni.navigateTo({
-            url: '/subpackages/home/security-checkin/security-checkin'
-          })
-          break
-      }
     },
 
     goToNoticeDetail(notice) {
@@ -484,22 +367,6 @@ export default {
     goToActivityDetail(activity) {
       uni.navigateTo({
         url: `/subpackages/home/article-detail?id=${activity.id}`
-      })
-    },
-
-    getNoticeTypeText(type) {
-      const typeMap = {
-        payment: '缴费',
-        maintenance: '维修',
-        activity: '活动',
-        notice: '公告'
-      }
-      return typeMap[type] || '通知'
-    },
-
-    makePhoneCall() {
-      uni.makePhoneCall({
-        phoneNumber: '400-123-4567'
       })
     },
 
@@ -517,12 +384,6 @@ export default {
       uni.navigateTo({
         url: '/subpackages/community/activity-list/index'
       })
-    },
-
-    openChat() {
-      uni.navigateTo({
-        url: '/pages/service/customer-service'
-      })
     }
   }
 }
@@ -530,10 +391,7 @@ export default {
 
 <style lang="scss">
 .home-page {
-  //background: linear-gradient(180deg, #f4f6f9 0%, #f8f3ff 100%);
-  //min-height: 100vh;
   background: linear-gradient(to right, #e0ecfa 0%, #f4f6f9 50%, #f6f4fc 100%);
-  //background: linear-gradient(180deg, #c1e0ff 0%, #f4f6f9 50%);
   min-height: 100vh;
   position: relative;
 
@@ -651,33 +509,6 @@ export default {
     }
   }
 
-  .search-section {
-    padding: 0 35rpx 35rpx;
-
-    .search-box {
-      display: flex;
-      align-items: center;
-      background: #ffffff;
-      //background: linear-gradient(to right, #f6f4fc 0%, #f4f6f9 50%, #e0ecfa 100%);
-      //border: 1rpx solid #f6f4fc;
-      border-radius: 25rpx;
-      padding: 25rpx 30rpx;
-      box-shadow: 0 0 10rpx 2rpx #e3ecf8;
-      //border: 1px solid red;
-
-      .search-input {
-        flex: 1;
-        font-size: 28rpx;
-        color: #333;
-        margin-left: 10rpx;
-
-        &::placeholder {
-          color: #999;
-        }
-      }
-    }
-  }
-
   .banner-section {
     margin: 0 35rpx 40rpx;
 
@@ -717,31 +548,6 @@ export default {
           background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
           padding: 60rpx 30rpx 30rpx;
           color: white;
-
-          .banner-type {
-            display: inline-block;
-            padding: 6rpx 16rpx;
-            border-radius: 20rpx;
-            font-size: 20rpx;
-            font-weight: 500;
-            margin-bottom: 15rpx;
-
-            &.promotion {
-              background: #ff6b35;
-            }
-
-            &.activity {
-              background: #07c160;
-            }
-
-            &.announcement {
-              background: #3b5598;
-            }
-
-            &.service {
-              background: #9c27b0;
-            }
-          }
 
           .banner-title {
             display: block;
@@ -898,13 +704,9 @@ export default {
     }
 
     .notice-preview-list {
-      //background: rgba(255, 255, 255, 0.9);
       background: linear-gradient(150deg, #ffffff 0%, #ffffff 50%, #e4edf9 100%);
-      //backdrop-filter: blur(20rpx);
       border-radius: 30rpx;
       padding: 25rpx;
-      //box-shadow: 0 4rpx 20rpx rgba(59, 85, 152, 0.04);
-      //border: 1rpx solid rgba(193, 224, 255, 0.15);
 
       .notice-preview-item {
         display: flex;
@@ -1026,7 +828,6 @@ export default {
         }
 
         .activity-content {
-          display: block;
           font-size: 28rpx;
           color: #333;
           line-height: 1.5;
@@ -1048,223 +849,6 @@ export default {
             height: 180rpx;
             border-radius: 12rpx;
             background: #f0f4f8;
-          }
-        }
-      }
-    }
-  }
-
-  .convenience-section {
-    padding: 0 35rpx 40rpx;
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 25rpx;
-
-      .section-title {
-        font-size: 32rpx;
-        font-weight: 600;
-        color: #333;
-      }
-
-      .more-text {
-        font-size: 26rpx;
-        color: #3b5598;
-      }
-    }
-
-    .service-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20rpx;
-
-      .service-item {
-        background: linear-gradient(150deg, #efebff 0%, #ffffff 50%, #ffffff 100%);
-        border-radius: 30rpx;
-        padding: 25rpx 15rpx;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        transition: all 0.3s ease;
-
-        &:active {
-          transform: translateY(2rpx) scale(0.95);
-          box-shadow: 0 1rpx 8rpx rgba(0, 0, 0, 0.08);
-        }
-
-        .service-icon {
-          width: 60rpx;
-          height: 60rpx;
-          border-radius: 20rpx;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-bottom: 12rpx;
-          background: rgba(193, 224, 255, 0.15);
-        }
-
-        .service-name {
-          font-size: 24rpx;
-          color: #333;
-          text-align: center;
-          line-height: 1.3;
-          font-weight: 500;
-        }
-      }
-    }
-  }
-
-  .notice-section {
-    padding: 0 30rpx 20rpx;
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20rpx;
-
-      .section-title {
-        font-size: 32rpx;
-        font-weight: 600;
-        color: #333;
-      }
-
-      .more-text {
-        font-size: 24rpx;
-        color: #999;
-      }
-    }
-
-    .notice-list {
-      .notice-item {
-        background: white;
-        border-radius: 12rpx;
-        padding: 20rpx;
-        margin-bottom: 15rpx;
-        display: flex;
-        align-items: center;
-        box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
-        position: relative;
-        transition: transform 0.2s;
-
-        &:active {
-          transform: scale(0.98);
-        }
-
-        .notice-tag {
-          padding: 4rpx 12rpx;
-          border-radius: 12rpx;
-          font-size: 20rpx;
-          color: white;
-          margin-right: 15rpx;
-
-          &.payment {
-            background: #3b5598;
-          }
-
-          &.maintenance {
-            background: #ff6b35;
-          }
-
-          &.activity {
-            background: #07c160;
-          }
-
-          &.notice {
-            background: #9c27b0;
-          }
-        }
-
-        .notice-content {
-          flex: 1;
-
-          .notice-title {
-            display: block;
-            font-size: 26rpx;
-            color: #333;
-            margin-bottom: 5rpx;
-            line-height: 1.3;
-          }
-
-          .notice-time {
-            font-size: 22rpx;
-            color: #999;
-          }
-        }
-
-        .unread-dot {
-          width: 12rpx;
-          height: 12rpx;
-          background: #f5222d;
-          border-radius: 50%;
-          margin-left: 15rpx;
-        }
-      }
-    }
-  }
-
-  .contact-section {
-    padding: 0 35rpx 40rpx;
-
-    .contact-card {
-      //background: linear-gradient(135deg, #3b5598 0%, #5a7bcd 100%);
-      background: linear-gradient(150deg, #ffffff 0%, #ffffff 50%, #e4edf9 100%);
-      border-radius: 30rpx;
-      padding: 35rpx;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #3b5598;
-      //box-shadow: 0 8rpx 32rpx rgba(59, 85, 152, 0.15);
-
-      .contact-info {
-        display: flex;
-        align-items: center;
-
-        .contact-details {
-          margin-left: 20rpx;
-
-          .contact-title {
-            display: block;
-            font-size: 30rpx;
-            font-weight: 600;
-            margin-bottom: 8rpx;
-          }
-
-          .contact-phone {
-            font-size: 26rpx;
-            opacity: 0.9;
-          }
-        }
-      }
-
-      .contact-buttons {
-        display: flex;
-        gap: 20rpx;
-
-        .contact-btn {
-          padding: 16rpx 24rpx;
-          border-radius: 30rpx;
-          background: linear-gradient(135deg, #3b5598 0%, #5a7bcd 100%);
-          //border: 1rpx solid rgba(255, 255, 255, 0.3);
-          //background: rgba(255, 255, 255, 0.15);
-          //backdrop-filter: blur(20rpx);
-          color: #ffffff;
-          font-size: 26rpx;
-          font-weight: 500;
-          display: flex;
-          align-items: center;
-          transition: all 0.3s ease;
-
-          &:active {
-            transform: translateY(2rpx) scale(0.95);
-            background: rgba(255, 255, 255, 0.25);
-          }
-
-          text {
-            margin-left: 8rpx;
           }
         }
       }
