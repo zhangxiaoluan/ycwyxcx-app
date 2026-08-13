@@ -337,7 +337,7 @@ export default {
         this.selectedMedia.push(mediaItem)
 
         // 上传图片
-        this.uploadSingleMedia(mediaItem, 0)
+        this.uploadSingleMedia(mediaItem, 1)
       })
     },
 
@@ -364,12 +364,13 @@ export default {
           type: mediaItem.type === 'video' ? 'video' : 'image'
         })
 
-        if (uploadResult && uploadResult.url) {
-          mediaItem.url = uploadResult.url
+        const remoteUrl = uploadResult && (uploadResult.url || uploadResult.result)
+        if (remoteUrl) {
+          mediaItem.url = remoteUrl
           mediaItem.uploading = false
 
           // 更新表单数据
-          this.postForm.mediaUrls.push(uploadResult.url)
+          this.postForm.mediaUrls.push(remoteUrl)
           this.postForm.mediaTypes.push(mediaType)
         } else {
           throw new Error('上传失败：服务器未返回文件URL')
@@ -398,11 +399,12 @@ export default {
           type: 'image'
         })
 
-        if (thumbnailResult && thumbnailResult.url) {
-          mediaItem.thumbnail = thumbnailResult.url
+        const thumbnailUrl = thumbnailResult && (thumbnailResult.url || thumbnailResult.result)
+        if (thumbnailUrl) {
+          mediaItem.thumbnail = thumbnailUrl
 
           // 再上传视频文件
-          this.uploadSingleMedia(mediaItem, 1)
+          this.uploadSingleMedia(mediaItem, 2)
         } else {
           throw new Error('缩略图上传失败')
         }

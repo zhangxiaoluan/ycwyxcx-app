@@ -47,7 +47,7 @@
         <!-- 媒体内容 -->
         <view class="media-section" v-if="post.mediaList && post.mediaList.length > 0">
           <!-- 图片网格 -->
-          <view class="image-grid" v-if="post.mediaList[0].type === 0">
+          <view class="image-grid" v-if="post.mediaList[0].type === 1">
             <view
               class="image-item"
               :class="post.mediaList.length === 1 ? 'grid-single' : (post.mediaList.length === 2 ? 'grid-double' : (post.mediaList.length <= 4 ? 'grid-four' : 'grid-nine'))"
@@ -61,8 +61,8 @@
             </view>
           </view>
           <!-- 视频 -->
-          <view class="video-item" v-else-if="post.mediaList[0].type === 1">
-            <image :src="post.mediaList[0].thumbnail" mode="aspectFill" class="video-thumbnail"></image>
+          <view class="video-item" v-else-if="post.mediaList[0].type === 2">
+            <image :src="post.mediaList[0].thumbnail || post.mediaList[0].url" mode="aspectFill" class="video-thumbnail"></image>
             <view class="video-play-btn">
               <u-icon name="play-circle-fill" size="60" color="rgba(255,255,255,0.8)"></u-icon>
             </view>
@@ -244,7 +244,7 @@ export default {
     // 预览图片
     previewImage(mediaList, index) {
       const images = mediaList
-        .filter(media => media.type === 0)
+        .filter(media => media.type === 1)
         .map(media => media.url)
 
       if (images.length > 0) {
@@ -369,10 +369,9 @@ export default {
     // 获取状态文本
     getStatusText(status) {
       const statusMap = {
-        0: '正常',
-        1: '待审核',
-        2: '已拒绝',
-        3: '已删除'
+        0: '待审核',
+        1: '正常',
+        2: '已拒绝'
       }
       return statusMap[status] || '未知'
     },
@@ -380,10 +379,9 @@ export default {
     // 获取状态样式类
     getStatusClass(status) {
       const classMap = {
-        0: 'status-normal',
-        1: 'status-pending',
-        2: 'status-rejected',
-        3: 'status-deleted'
+        0: 'status-pending',
+        1: 'status-normal',
+        2: 'status-rejected'
       }
       return classMap[status] || ''
     },

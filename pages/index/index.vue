@@ -316,7 +316,21 @@ export default {
       return getHomeActivities().then(res => {
         // 后端返回分页对象，实际列表数据在 records 字段中
         const records = res && res.records ? res.records : (Array.isArray(res) ? res : [])
-        this.activities = records.slice(0, 4)
+        this.activities = records.slice(0, 4).map(post => {
+          const images = (post.mediaList || []).map(media => media.url).filter(Boolean)
+          return {
+            id: post.id,
+            images,
+            avatar: post.userAvatar,
+            authorName: post.userName,
+            nickname: post.userName,
+            publishTime: post.createdAt,
+            createTime: post.createdAt,
+            summary: post.content || post.title,
+            title: post.title,
+            content: post.content
+          }
+        })
       }).catch(err => {
         console.error('加载动态失败', err)
         this.activities = []

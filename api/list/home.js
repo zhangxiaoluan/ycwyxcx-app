@@ -53,9 +53,9 @@ export function getHomeNotices() {
  */
 export function getHomeActivities() {
     const json = {
-        url: '/app/community/article/page',
-        method: 'get',
-        data: { current: 1, size: 4 }
+        url: '/app/community/post/list',
+        method: 'post',
+        data: { page: 1, size: 4 }
     }
     return sendRequest(json)
 }
