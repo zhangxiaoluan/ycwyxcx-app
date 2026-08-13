@@ -20,19 +20,19 @@
         </view>
       </view>
       <view class="status-stats">
-        <view class="stat-item" @click="goToPayments">
+        <view class="stat-item payment" @click="goToPayments">
           <text class="stat-value" :class="{ 'active': summary.paymentStatus.pending }">
             {{ summary.paymentStatus.pending ? '¥' + summary.paymentStatus.amount : '已缴清' }}
           </text>
           <text class="stat-label">待缴费</text>
         </view>
-        <view class="stat-item" @click="goToRepairs">
+        <view class="stat-item repair" @click="goToRepairs">
           <text class="stat-value" :class="{ 'active': summary.repairStats.pending > 0 }">
             {{ summary.repairStats.pending + summary.repairStats.processing }}
           </text>
           <text class="stat-label">报修中</text>
         </view>
-        <view class="stat-item" @click="goToNotices">
+        <view class="stat-item notice" @click="goToNotices">
           <text class="stat-value" :class="{ 'active': summary.unreadNoticeCount > 0 }">
             {{ summary.unreadNoticeCount }}
           </text>
@@ -69,7 +69,10 @@
     <!-- 核心功能入口 -->
     <view class="core-functions-section">
       <view class="section-header">
-        <text class="section-title">服务中心</text>
+        <view class="section-title-wrap">
+          <u-icon name="grid" size="18" color="#3b5598"></u-icon>
+          <text class="section-title">服务中心</text>
+        </view>
       </view>
       <view class="function-grid">
         <view class="function-card payment" @click="goToPayments">
@@ -138,7 +141,10 @@
     <!-- 社区公告预览 -->
     <view class="notice-preview-section" v-if="notices.length > 0">
       <view class="section-header">
-        <text class="section-title">社区公告</text>
+        <view class="section-title-wrap">
+          <u-icon name="bell" size="18" color="#3b5598"></u-icon>
+          <text class="section-title">社区公告</text>
+        </view>
         <text class="more-text" @click="goToNotices">查看全部 ></text>
       </view>
       <view class="notice-preview-list">
@@ -154,7 +160,10 @@
     <!-- 无公告时显示空状态 -->
     <view class="notice-preview-section" v-else-if="notices.length === 0">
       <view class="section-header">
-        <text class="section-title">社区公告</text>
+        <view class="section-title-wrap">
+          <u-icon name="bell" size="18" color="#3b5598"></u-icon>
+          <text class="section-title">社区公告</text>
+        </view>
       </view>
       <view class="empty-state">
         <u-icon name="info-circle" size="40" color="#ccc"></u-icon>
@@ -165,7 +174,10 @@
     <!-- 邻里动态 -->
     <view class="activity-section" v-if="activities.length > 0">
       <view class="section-header">
-        <text class="section-title">邻里动态</text>
+        <view class="section-title-wrap">
+          <u-icon name="home" size="18" color="#3b5598"></u-icon>
+          <text class="section-title">邻里动态</text>
+        </view>
         <text class="more-text" @click="goToCommunity">更多 ></text>
       </view>
       <view class="activity-list">
@@ -178,7 +190,7 @@
             </view>
           </view>
           <text class="activity-content">{{ activity.summary || activity.title || activity.content }}</text>
-          <view class="activity-images" v-if="activity.images && activity.images.length">
+          <view class="activity-images" v-if="activity.images && activity.images.length" :class="['count-' + Math.min(activity.images.length, 3)]">
             <image
               v-for="(img, idx) in activity.images.slice(0, 3)"
               :key="idx"
@@ -193,12 +205,19 @@
     <!-- 无动态时显示空状态 -->
     <view class="activity-section" v-if="activities.length === 0">
       <view class="section-header">
-        <text class="section-title">邻里动态</text>
+        <view class="section-title-wrap">
+          <u-icon name="home" size="18" color="#3b5598"></u-icon>
+          <text class="section-title">邻里动态</text>
+        </view>
         <text class="more-text" @click="goToCommunity">更多 ></text>
       </view>
       <view class="empty-state">
-        <u-icon name="info-circle" size="40" color="#ccc"></u-icon>
+        <u-icon name="edit-pen" size="48" color="#3b5598"></u-icon>
         <text class="empty-text">暂无邻里动态</text>
+        <text class="empty-subtext">成为第一个发布动态的人吧</text>
+        <view class="empty-action" @click="goToPublishActivity">
+          <text>发布动态</text>
+        </view>
       </view>
     </view>
 
@@ -384,6 +403,12 @@ export default {
       uni.navigateTo({
         url: '/subpackages/community/activity-list/index'
       })
+    },
+
+    goToPublishActivity() {
+      uni.navigateTo({
+        url: '/subpackages/community/activity-list/apublish'
+      })
     }
   }
 }
@@ -394,6 +419,8 @@ export default {
   background: linear-gradient(to right, #e0ecfa 0%, #f4f6f9 50%, #f6f4fc 100%);
   min-height: 100vh;
   position: relative;
+  padding-bottom: calc(30rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(30rpx + env(safe-area-inset-bottom));
 
   .page-loading {
     display: flex;
@@ -423,10 +450,45 @@ export default {
       font-size: 26rpx;
       color: #999;
     }
+
+    .empty-subtext {
+      margin-top: 8rpx;
+      font-size: 24rpx;
+      color: #bbb;
+    }
+
+    .empty-action {
+      margin-top: 24rpx;
+      padding: 14rpx 36rpx;
+      background: linear-gradient(135deg, #3b5598, #5a7bcd);
+      border-radius: 30rpx;
+      box-shadow: 0 4rpx 14rpx rgba(59, 85, 152, 0.25);
+
+      text {
+        font-size: 26rpx;
+        color: #fff;
+        font-weight: 500;
+      }
+
+      &:active {
+        transform: scale(0.96);
+      }
+    }
+  }
+
+  .section-header {
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+
+      .section-title {
+        margin-left: 10rpx;
+      }
+    }
   }
 
   .status-card {
-    margin: 0 35rpx 30rpx;
+    margin: 0 35rpx 20rpx;
     background: rgba(255, 255, 255, 0.85);
     border-radius: 24rpx;
     padding: 30rpx;
@@ -486,6 +548,30 @@ export default {
         border-radius: 16rpx;
         background: rgba(240, 244, 248, 0.6);
 
+        &.payment {
+          background: rgba(255, 107, 53, 0.1);
+
+          .stat-value.active {
+            color: #ff6b35;
+          }
+        }
+
+        &.repair {
+          background: rgba(59, 85, 152, 0.1);
+
+          .stat-value.active {
+            color: #3b5598;
+          }
+        }
+
+        &.notice {
+          background: rgba(7, 193, 96, 0.1);
+
+          .stat-value.active {
+            color: #07c160;
+          }
+        }
+
         &:active {
           background: rgba(59, 85, 152, 0.08);
         }
@@ -510,7 +596,7 @@ export default {
   }
 
   .banner-section {
-    margin: 0 35rpx 40rpx;
+    margin: 0 35rpx 30rpx;
 
     .banner-swiper {
       height: 320rpx;
@@ -841,12 +927,34 @@ export default {
 
         .activity-images {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
           gap: 12rpx;
+
+          &.count-1 {
+            grid-template-columns: 1fr;
+
+            .activity-image {
+              height: 320rpx;
+            }
+          }
+
+          &.count-2 {
+            grid-template-columns: repeat(2, 1fr);
+
+            .activity-image {
+              height: 240rpx;
+            }
+          }
+
+          &.count-3 {
+            grid-template-columns: repeat(3, 1fr);
+
+            .activity-image {
+              height: 180rpx;
+            }
+          }
 
           .activity-image {
             width: 100%;
-            height: 180rpx;
             border-radius: 12rpx;
             background: #f0f4f8;
           }
