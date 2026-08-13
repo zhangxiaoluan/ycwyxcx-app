@@ -41,6 +41,31 @@
       </view>
     </view>
 
+    <!-- 轮播图 -->
+    <view class="banner-section">
+      <swiper
+        class="banner-swiper"
+        :autoplay="true"
+        :interval="4000"
+        :circular="true"
+        :duration="500"
+        indicator-dots
+        indicator-color="rgba(255,255,255,0.5)"
+        indicator-active-color="#3b5598"
+        @change="onBannerChange"
+      >
+        <swiper-item v-for="(banner, index) in banners" :key="index">
+          <view class="banner-item" @click="onBannerClick(banner)">
+            <image :src="banner.imageUrl" mode="aspectFill" class="banner-image" :class="{ 'loading': !imageLoaded[index] }" @load="onImageLoad(index)"></image>
+            <view class="banner-content">
+              <text class="banner-title">{{ banner.title }}</text>
+              <text class="banner-desc">{{ banner.publishTime }}</text>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+    </view>
+
     <!-- 核心功能入口 -->
     <view class="core-functions-section">
       <view class="section-header">
@@ -108,31 +133,6 @@
           <text class="function-subtitle">6项便民服务</text>
         </view>
       </view>
-    </view>
-
-    <!-- 轮播图 -->
-    <view class="banner-section">
-      <swiper
-        class="banner-swiper"
-        :autoplay="true"
-        :interval="4000"
-        :circular="true"
-        :duration="500"
-        indicator-dots
-        indicator-color="rgba(255,255,255,0.5)"
-        indicator-active-color="#3b5598"
-        @change="onBannerChange"
-      >
-        <swiper-item v-for="(banner, index) in banners" :key="index">
-          <view class="banner-item" @click="onBannerClick(banner)">
-            <image :src="banner.imageUrl" mode="aspectFill" class="banner-image" :class="{ 'loading': !imageLoaded[index] }" @load="onImageLoad(index)"></image>
-            <view class="banner-content">
-              <text class="banner-title">{{ banner.title }}</text>
-              <text class="banner-desc">{{ banner.publishTime }}</text>
-            </view>
-          </view>
-        </swiper-item>
-      </swiper>
     </view>
 
     <!-- 社区公告预览 -->
