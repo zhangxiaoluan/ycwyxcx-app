@@ -85,7 +85,7 @@
           </view>
           <!-- 操作按钮（仅自己的动态显示） -->
           <view class="post-actions" v-if="post.canEdit || post.canDelete" @click.stop="showActionSheet(post)">
-            <u-icon name="more-horizontal" size="20" color="#999"></u-icon>
+            <u-icon name="more-dot-fill" size="20" color="#999"></u-icon>
           </view>
         </view>
       </view>
@@ -93,7 +93,7 @@
 
     <!-- 空状态 -->
     <view class="empty-state" v-if="posts.length === 0 && !loading">
-      <u-icon name="message-circle" size="60" color="#ccc"></u-icon>
+      <u-icon name="chat" size="60" color="#ccc"></u-icon>
       <text class="empty-text">暂无动态</text>
       <text class="empty-desc">快来发布第一条动态吧</text>
       <button class="empty-publish-btn" @click="goToPublish">发布动态</button>
