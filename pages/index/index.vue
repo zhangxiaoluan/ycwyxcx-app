@@ -399,7 +399,7 @@ export default {
 
     goToActivityDetail(activity) {
       uni.navigateTo({
-        url: `/subpackages/home/article-detail?id=${activity.id}`
+        url: `/subpackages/community/post-detail?id=${activity.id}`
       })
     },
 

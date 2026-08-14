@@ -153,6 +153,12 @@
 					"style": {
 						"navigationBarTitleText": "发布动态"
 					}
+				},
+				{
+					"path": "post-detail",
+					"style": {
+						"navigationBarTitleText": "动态详情"
+					}
 				}
 			]
 		},
