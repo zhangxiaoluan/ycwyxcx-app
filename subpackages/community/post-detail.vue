@@ -148,10 +148,10 @@ export default {
     getStatusText(status) {
       const statusMap = {
         0: '待审核',
-        1: '正常',
+        1: '已通过',
         2: '已拒绝'
       }
-      return statusMap[status] || '未知'
+      return statusMap[status] || '已通过'
     },
 
     getImageGridClass(count) {

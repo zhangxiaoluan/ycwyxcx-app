@@ -370,10 +370,10 @@ export default {
     getStatusText(status) {
       const statusMap = {
         0: '待审核',
-        1: '正常',
+        1: '已通过',
         2: '已拒绝'
       }
-      return statusMap[status] || '未知'
+      return statusMap[status] || '已通过'
     },
 
     // 获取状态样式类
@@ -531,19 +531,15 @@ export default {
       color: white;
 
       &.post-status-0 {
-        background-color: #07c160;
+        background-color: #ff9500;
       }
 
       &.post-status-1 {
-        background-color: #ff9500;
+        background-color: #07c160;
       }
 
       &.post-status-2 {
         background-color: #ff4d4f;
-      }
-
-      &.post-status-3 {
-        background-color: #999;
       }
     }
   }
