@@ -33,7 +33,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _family_members_vue_vue_type_template_id_e614154a___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./family-members.vue?vue&type=template&id=e614154a& */ 215);
 /* harmony import */ var _family_members_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./family-members.vue?vue&type=script&lang=js& */ 217);
 /* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _family_members_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _family_members_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__[key]; }) }(__WEBPACK_IMPORT_KEY__));
-/* harmony import */ var _family_members_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./family-members.vue?vue&type=style&index=0&lang=scss& */ 220);
+/* harmony import */ var _family_members_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./family-members.vue?vue&type=style&index=0&lang=scss& */ 221);
 /* harmony import */ var _soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/runtime/componentNormalizer.js */ 36);
 
 var renderjs
@@ -129,39 +129,25 @@ var render = function () {
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
   var g0 = _vm.familyMembers.length
-  var l1 =
+  var l0 =
     g0 > 0
       ? _vm.__map(_vm.familyMembers, function (member, index) {
           var $orig = _vm.__get_orig(member)
-          var l0 = _vm.__map(member.permissions, function (permission, __i0__) {
-            var $orig = _vm.__get_orig(permission)
-            var m0 = _vm.getPermissionText(permission)
-            return {
-              $orig: $orig,
-              m0: m0,
-            }
-          })
+          var g1 = !member.avatar && member.name ? member.name.charAt(0) : null
+          var m0 = _vm.formatPhone(member.phone)
           return {
             $orig: $orig,
-            l0: l0,
+            g1: g1,
+            m0: m0,
           }
         })
       : null
-  var l2 = _vm.__map(_vm.permissionOptions, function (permission, __i1__) {
-    var $orig = _vm.__get_orig(permission)
-    var g1 = _vm.memberForm.permissions.includes(permission.value)
-    return {
-      $orig: $orig,
-      g1: g1,
-    }
-  })
   _vm.$mp.data = Object.assign(
     {},
     {
       $root: {
         g0: g0,
-        l1: l1,
-        l2: l2,
+        l0: l0,
       },
     }
   )
@@ -205,29 +191,17 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
+var _regenerator = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/regenerator */ 56));
 var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
-var _toConsumableArray2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/toConsumableArray */ 18));
+var _asyncToGenerator2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/asyncToGenerator */ 58));
 var _familyMembers = __webpack_require__(/*! @/api/list/family-members */ 219);
+var _upload = __webpack_require__(/*! @/api/list/upload */ 220);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
 var _default = {
   data: function data() {
     return {
-      familyMembers: [{
-        id: 1,
-        name: '张三',
-        relation: '配偶',
-        phone: '13800138000',
-        avatar: '/static/images/avatar1.png',
-        permissions: ['view', 'pay', 'notice']
-      }, {
-        id: 2,
-        name: '李四',
-        relation: '子女',
-        phone: '13900139000',
-        avatar: '/static/images/avatar2.png',
-        permissions: ['view']
-      }],
+      familyMembers: [],
       showMemberModal: false,
       isEditing: false,
       currentMemberId: null,
@@ -235,8 +209,7 @@ var _default = {
         name: '',
         relation: '',
         phone: '',
-        avatar: '',
-        permissions: []
+        avatar: ''
       },
       relationOptions: [{
         label: '配偶',
@@ -253,19 +226,6 @@ var _default = {
       }, {
         label: '其他',
         value: 'other'
-      }],
-      permissionOptions: [{
-        label: '查看账单',
-        value: 'view'
-      }, {
-        label: '支付权限',
-        value: 'pay'
-      }, {
-        label: '接收通知',
-        value: 'notice'
-      }, {
-        label: '管理权限',
-        value: 'manage'
       }]
     };
   },
@@ -274,9 +234,36 @@ var _default = {
   },
   methods: {
     getFamilyMembers: function getFamilyMembers() {
-      (0, _familyMembers.familyMembers)().then(function (res) {
-        console.log(11, res);
-      });
+      var _this = this;
+      return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
+        var res;
+        return _regenerator.default.wrap(function _callee$(_context) {
+          while (1) {
+            switch (_context.prev = _context.next) {
+              case 0:
+                _context.prev = 0;
+                _context.next = 3;
+                return (0, _familyMembers.getFamilyMemberList)();
+              case 3:
+                res = _context.sent;
+                _this.familyMembers = Array.isArray(res) ? res : [];
+                _context.next = 11;
+                break;
+              case 7:
+                _context.prev = 7;
+                _context.t0 = _context["catch"](0);
+                console.error('获取家庭成员失败:', _context.t0);
+                uni.showToast({
+                  title: '获取列表失败',
+                  icon: 'none'
+                });
+              case 11:
+              case "end":
+                return _context.stop();
+            }
+          }
+        }, _callee, null, [[0, 7]]);
+      }))();
     },
     addMember: function addMember() {
       this.isEditing = false;
@@ -285,59 +272,152 @@ var _default = {
       this.showMemberModal = true;
     },
     editMember: function editMember(member) {
-      console.log(member);
       this.isEditing = true;
       this.currentMemberId = member.id;
       this.memberForm = {
         name: member.name,
         relation: member.relation,
         phone: member.phone,
-        avatar: member.avatar,
-        permissions: (0, _toConsumableArray2.default)(member.permissions)
+        avatar: member.avatar
       };
       this.showMemberModal = true;
     },
     deleteMember: function deleteMember(index) {
-      var _this = this;
+      var _this2 = this;
+      var member = this.familyMembers[index];
       uni.showModal({
         title: '确认删除',
-        content: '确定要删除该家庭成员吗？',
-        success: function success(res) {
-          if (res.confirm) {
-            _this.familyMembers.splice(index, 1);
-            uni.showToast({
-              title: '删除成功',
-              icon: 'success'
-            });
+        content: "\u786E\u5B9A\u8981\u5220\u9664 \"".concat(member.name, "\" \u5417\uFF1F"),
+        confirmColor: '#f5222d',
+        success: function () {
+          var _success = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee2(res) {
+            return _regenerator.default.wrap(function _callee2$(_context2) {
+              while (1) {
+                switch (_context2.prev = _context2.next) {
+                  case 0:
+                    if (!res.confirm) {
+                      _context2.next = 15;
+                      break;
+                    }
+                    uni.showLoading({
+                      title: '删除中...'
+                    });
+                    _context2.prev = 2;
+                    _context2.next = 5;
+                    return (0, _familyMembers.deleteFamilyMember)(member.id);
+                  case 5:
+                    _this2.familyMembers.splice(index, 1);
+                    uni.showToast({
+                      title: '删除成功',
+                      icon: 'success'
+                    });
+                    _context2.next = 12;
+                    break;
+                  case 9:
+                    _context2.prev = 9;
+                    _context2.t0 = _context2["catch"](2);
+                    uni.showToast({
+                      title: '删除失败',
+                      icon: 'none'
+                    });
+                  case 12:
+                    _context2.prev = 12;
+                    uni.hideLoading();
+                    return _context2.finish(12);
+                  case 15:
+                  case "end":
+                    return _context2.stop();
+                }
+              }
+            }, _callee2, null, [[2, 9, 12, 15]]);
+          }));
+          function success(_x) {
+            return _success.apply(this, arguments);
           }
-        }
+          return success;
+        }()
       });
     },
     saveMember: function saveMember() {
-      var _this2 = this;
-      if (!this.validateForm()) {
-        return;
-      }
-      if (this.isEditing) {
-        var index = this.familyMembers.findIndex(function (m) {
-          return m.id === _this2.currentMemberId;
-        });
-        if (index !== -1) {
-          this.familyMembers[index] = _objectSpread(_objectSpread(_objectSpread({}, this.familyMembers[index]), this.memberForm), {}, {
-            id: this.currentMemberId
-          });
-        }
-      } else {
-        var newMember = _objectSpread({
-          id: Date.now()
-        }, this.memberForm);
-        this.familyMembers.push(newMember);
-      }
-      this.showMemberModal = false;
-      uni.showToast({
-        title: this.isEditing ? '更新成功' : '添加成功',
-        icon: 'success'
-      });
+      var _this3 = this;
+      return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee3() {
+        var payload, index, res;
+        return _regenerator.default.wrap(function _callee3$(_context3) {
+          while (1) {
+            switch (_context3.prev = _context3.next) {
+              case 0:
+                if (_this3.validateForm()) {
+                  _context3.next = 2;
+                  break;
+                }
+                return _context3.abrupt("return");
+              case 2:
+                uni.showLoading({
+                  title: '保存中...'
+                });
+                _context3.prev = 3;
+                payload = {
+                  name: _this3.memberForm.name,
+                  relation: _this3.memberForm.relation,
+                  phone: _this3.memberForm.phone,
+                  avatar: _this3.memberForm.avatar
+                };
+                if (!_this3.isEditing) {
+                  _context3.next = 13;
+                  break;
+                }
+                _context3.next = 8;
+                return (0, _familyMembers.updateFamilyMember)(_this3.currentMemberId, payload);
+              case 8:
+                index = _this3.familyMembers.findIndex(function (m) {
+                  return m.id === _this3.currentMemberId;
+                });
+                if (index !== -1) {
+                  _this3.familyMembers[index] = _objectSpread(_objectSpread(_objectSpread({}, _this3.familyMembers[index]), payload), {}, {
+                    id: _this3.currentMemberId
+                  });
+                }
+                uni.showToast({
+                  title: '更新成功',
+                  icon: 'success'
+                });
+                _context3.next = 18;
+                break;
+              case 13:
+                _context3.next = 15;
+                return (0, _familyMembers.addFamilyMember)(payload);
+              case 15:
+                res = _context3.sent;
+                if (res) {
+                  _this3.familyMembers.unshift(res);
+                }
+                uni.showToast({
+                  title: '添加成功',
+                  icon: 'success'
+                });
+              case 18:
+                _this3.showMemberModal = false;
+                _context3.next = 25;
+                break;
+              case 21:
+                _context3.prev = 21;
+                _context3.t0 = _context3["catch"](3);
+                console.error('保存失败:', _context3.t0);
+                uni.showToast({
+                  title: '保存失败',
+                  icon: 'none'
+                });
+              case 25:
+                _context3.prev = 25;
+                uni.hideLoading();
+                return _context3.finish(25);
+              case 28:
+              case "end":
+                return _context3.stop();
+            }
+          }
+        }, _callee3, null, [[3, 21, 25, 28]]);
+      }))();
     },
     cancelMember: function cancelMember() {
       this.showMemberModal = false;
@@ -347,12 +427,11 @@ var _default = {
         name: '',
         relation: '',
         phone: '',
-        avatar: '',
-        permissions: []
+        avatar: ''
       };
     },
     validateForm: function validateForm() {
-      if (!this.memberForm.name) {
+      if (!this.memberForm.name.trim()) {
         uni.showToast({
           title: '请输入姓名',
           icon: 'none'
@@ -366,16 +445,16 @@ var _default = {
         });
         return false;
       }
-      if (!this.memberForm.phone) {
+      if (!this.memberForm.phone.trim()) {
         uni.showToast({
           title: '请输入手机号',
           icon: 'none'
         });
         return false;
       }
-      if (this.memberForm.permissions.length === 0) {
+      if (!/^1[3-9]\d{9}$/.test(this.memberForm.phone.trim())) {
         uni.showToast({
-          title: '请设置权限',
+          title: '手机号格式不正确',
           icon: 'none'
         });
         return false;
@@ -383,33 +462,84 @@ var _default = {
       return true;
     },
     onRelationChange: function onRelationChange(e) {
-      this.memberForm.relation = e.detail.value;
-      var option = this.relationOptions.find(function (opt) {
-        return opt.value === e.detail.value;
-      });
-      if (option) {
-        this.memberForm.relation = option.label;
-      }
-    },
-    onPermissionsChange: function onPermissionsChange(e) {
-      this.memberForm.permissions = e.detail.value;
+      var index = e.detail.value;
+      this.memberForm.relation = this.relationOptions[index].label;
     },
     chooseAvatar: function chooseAvatar() {
-      var _this3 = this;
+      var _this4 = this;
       uni.chooseImage({
         count: 1,
         sizeType: ['compressed'],
         sourceType: ['album', 'camera'],
         success: function success(res) {
-          _this3.memberForm.avatar = res.tempFilePaths[0];
+          var tempFilePath = res.tempFilePaths[0];
+          // 先展示临时图
+          _this4.memberForm.avatar = tempFilePath;
+          // 上传到服务器
+          _this4.uploadAvatar(tempFilePath);
         }
       });
     },
-    getPermissionText: function getPermissionText(permission) {
-      var option = this.permissionOptions.find(function (opt) {
-        return opt.value === permission;
+    uploadAvatar: function uploadAvatar(filePath) {
+      var _this5 = this;
+      return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee4() {
+        var res;
+        return _regenerator.default.wrap(function _callee4$(_context4) {
+          while (1) {
+            switch (_context4.prev = _context4.next) {
+              case 0:
+                uni.showLoading({
+                  title: '上传中...'
+                });
+                _context4.prev = 1;
+                _context4.next = 4;
+                return (0, _upload.uploadFile)(filePath);
+              case 4:
+                res = _context4.sent;
+                if (res.code == 200 || res.code == '200') {
+                  // 用服务器永久 URL 替换临时路径
+                  _this5.memberForm.avatar = res.url;
+                  uni.showToast({
+                    title: '上传成功',
+                    icon: 'success'
+                  });
+                } else {
+                  uni.showToast({
+                    title: res.message || '上传失败',
+                    icon: 'none'
+                  });
+                }
+                _context4.next = 12;
+                break;
+              case 8:
+                _context4.prev = 8;
+                _context4.t0 = _context4["catch"](1);
+                console.error('上传失败:', _context4.t0);
+                uni.showToast({
+                  title: '上传失败',
+                  icon: 'none'
+                });
+              case 12:
+                _context4.prev = 12;
+                uni.hideLoading();
+                return _context4.finish(12);
+              case 15:
+              case "end":
+                return _context4.stop();
+            }
+          }
+        }, _callee4, null, [[1, 8, 12, 15]]);
+      }))();
+    },
+    formatPhone: function formatPhone(phone) {
+      if (!phone || phone.length !== 11) return phone;
+      return phone.replace(/(\d{3})(\d{4})(\d{4})/, '$1 $2 $3');
+    },
+    callPhone: function callPhone(phone) {
+      if (!phone) return;
+      uni.makePhoneCall({
+        phoneNumber: phone
       });
-      return option ? option.label : permission;
     }
   }
 };
@@ -418,7 +548,7 @@ exports.default = _default;
 
 /***/ }),
 
-/***/ 220:
+/***/ 221:
 /*!******************************************************************************************************************************!*\
   !*** D:/zknproject/ycwyxcx/ycwyxcx-app/subpackages/user/family-members/family-members.vue?vue&type=style&index=0&lang=scss& ***!
   \******************************************************************************************************************************/
@@ -427,14 +557,14 @@ exports.default = _default;
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_8_oneOf_1_0_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_8_oneOf_1_1_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_2_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_8_oneOf_1_3_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_sass_loader_dist_cjs_js_ref_8_oneOf_1_4_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_5_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_family_members_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/mini-css-extract-plugin/dist/loader.js??ref--8-oneOf-1-0!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/css-loader/dist/cjs.js??ref--8-oneOf-1-1!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--8-oneOf-1-2!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/postcss-loader/src??ref--8-oneOf-1-3!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/sass-loader/dist/cjs.js??ref--8-oneOf-1-4!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--8-oneOf-1-5!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./family-members.vue?vue&type=style&index=0&lang=scss& */ 221);
+/* harmony import */ var _soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_8_oneOf_1_0_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_8_oneOf_1_1_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_2_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_8_oneOf_1_3_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_sass_loader_dist_cjs_js_ref_8_oneOf_1_4_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_5_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_family_members_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/mini-css-extract-plugin/dist/loader.js??ref--8-oneOf-1-0!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/css-loader/dist/cjs.js??ref--8-oneOf-1-1!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/stylePostLoader.js!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--8-oneOf-1-2!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/postcss-loader/src??ref--8-oneOf-1-3!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/sass-loader/dist/cjs.js??ref--8-oneOf-1-4!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--8-oneOf-1-5!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!../../../../../../soft/HBuilderX.5.07.2026041006/HBuilderX/plugins/uniapp-cli/node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./family-members.vue?vue&type=style&index=0&lang=scss& */ 222);
 /* harmony import */ var _soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_8_oneOf_1_0_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_8_oneOf_1_1_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_2_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_8_oneOf_1_3_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_sass_loader_dist_cjs_js_ref_8_oneOf_1_4_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_5_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_family_members_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_8_oneOf_1_0_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_8_oneOf_1_1_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_2_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_8_oneOf_1_3_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_sass_loader_dist_cjs_js_ref_8_oneOf_1_4_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_5_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_family_members_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0__);
 /* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_8_oneOf_1_0_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_8_oneOf_1_1_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_2_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_8_oneOf_1_3_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_sass_loader_dist_cjs_js_ref_8_oneOf_1_4_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_5_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_family_members_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_8_oneOf_1_0_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_8_oneOf_1_1_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_2_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_8_oneOf_1_3_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_sass_loader_dist_cjs_js_ref_8_oneOf_1_4_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_5_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_family_members_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
  /* harmony default export */ __webpack_exports__["default"] = (_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_8_oneOf_1_0_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_8_oneOf_1_1_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_2_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_8_oneOf_1_3_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_sass_loader_dist_cjs_js_ref_8_oneOf_1_4_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_8_oneOf_1_5_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_soft_HBuilderX_5_07_2026041006_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_family_members_vue_vue_type_style_index_0_lang_scss___WEBPACK_IMPORTED_MODULE_0___default.a); 
 
 /***/ }),
 
-/***/ 221:
+/***/ 222:
 /*!**********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/mini-css-extract-plugin/dist/loader.js??ref--8-oneOf-1-0!./node_modules/css-loader/dist/cjs.js??ref--8-oneOf-1-1!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--8-oneOf-1-2!./node_modules/postcss-loader/src??ref--8-oneOf-1-3!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/sass-loader/dist/cjs.js??ref--8-oneOf-1-4!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--8-oneOf-1-5!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!D:/zknproject/ycwyxcx/ycwyxcx-app/subpackages/user/family-members/family-members.vue?vue&type=style&index=0&lang=scss& ***!
   \**********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/

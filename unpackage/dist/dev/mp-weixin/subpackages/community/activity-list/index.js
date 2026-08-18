@@ -134,7 +134,7 @@ var render = function () {
     var m1 = _vm.getStatusText(post.status)
     var g0 = post.mediaList && post.mediaList.length > 0
     var l0 =
-      g0 && post.mediaList[0].type === 0
+      g0 && post.mediaList[0].type === 1
         ? _vm.__map(post.mediaList.slice(0, 9), function (media, index) {
             var $orig = _vm.__get_orig(media)
             var g1 = post.mediaList.length
@@ -148,9 +148,9 @@ var render = function () {
             }
           })
         : null
-    var g4 = g0 && post.mediaList[0].type === 0 ? post.mediaList.length : null
+    var g4 = g0 && post.mediaList[0].type === 1 ? post.mediaList.length : null
     var g5 =
-      g0 && post.mediaList[0].type === 0 && g4 > 9
+      g0 && post.mediaList[0].type === 1 && g4 > 9
         ? post.mediaList.length
         : null
     return {
@@ -495,7 +495,7 @@ var _default = {
     // 预览图片
     previewImage: function previewImage(mediaList, index) {
       var images = mediaList.filter(function (media) {
-        return media.type === 0;
+        return media.type === 1;
       }).map(function (media) {
         return media.url;
       });
@@ -657,20 +657,18 @@ var _default = {
     // 获取状态文本
     getStatusText: function getStatusText(status) {
       var statusMap = {
-        0: '正常',
-        1: '待审核',
-        2: '已拒绝',
-        3: '已删除'
+        0: '待审核',
+        1: '已通过',
+        2: '已拒绝'
       };
-      return statusMap[status] || '未知';
+      return statusMap[status] || '已通过';
     },
     // 获取状态样式类
     getStatusClass: function getStatusClass(status) {
       var classMap = {
-        0: 'status-normal',
-        1: 'status-pending',
-        2: 'status-rejected',
-        3: 'status-deleted'
+        0: 'status-pending',
+        1: 'status-normal',
+        2: 'status-rejected'
       };
       return classMap[status] || '';
     },

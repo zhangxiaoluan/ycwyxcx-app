@@ -6,7 +6,7 @@ const TX_BASE_URL = ''
 // #endif
 
 // #ifdef MP-WEIXIN
-const BASE_URL = 'http://127.0.0.1:18802'
+const BASE_URL = 'http://localhost:18802'
 const TX_BASE_URL = 'https://apis.map.qq.com'
 // #endif
 
@@ -118,12 +118,18 @@ export const wxSendRequest = (target, config) => {
 
 // 上传图片
 export const sendUpload = async (url, filePath, file) => {
+    let token = uni.getStorageSync('token')
     return new Promise((resolve, reject) => {
         uni.uploadFile({
             url: BASE_URL + url,
             filePath: filePath,
             file: file,
             name: 'file',
+            header: {
+                // #ifdef MP-WEIXIN
+                Cookie: `satoken=${token}`
+                // #endif
+            },
             success: res => {
                 let data = JSON.parse(res.data)
                 resolve(data)

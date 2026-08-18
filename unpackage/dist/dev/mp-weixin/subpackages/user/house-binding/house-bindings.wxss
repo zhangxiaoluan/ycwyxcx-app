@@ -83,8 +83,9 @@
 .house-bindings-page .binding-item .user-info .info-row .label,
 .house-bindings-page .binding-item .audit-info .info-row .label {
   color: #999;
-  width: 100rpx;
+  width: 140rpx;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 .house-bindings-page .binding-item .user-info .info-row .value,
 .house-bindings-page .binding-item .audit-info .info-row .value {

@@ -534,7 +534,7 @@ var _default = {
         _this5.selectedMedia.push(mediaItem);
 
         // 上传图片
-        _this5.uploadSingleMedia(mediaItem, 0);
+        _this5.uploadSingleMedia(mediaItem, 1);
       });
     },
     // 处理视频
@@ -556,7 +556,7 @@ var _default = {
     uploadSingleMedia: function uploadSingleMedia(mediaItem, mediaType) {
       var _this6 = this;
       return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee() {
-        var uploadResult, index;
+        var uploadResult, remoteUrl, index;
         return _regenerator.default.wrap(function _callee$(_context) {
           while (1) {
             switch (_context.prev = _context.next) {
@@ -568,25 +568,26 @@ var _default = {
                 });
               case 3:
                 uploadResult = _context.sent;
-                if (!(uploadResult && uploadResult.url)) {
-                  _context.next = 11;
+                remoteUrl = uploadResult && (uploadResult.url || uploadResult.result);
+                if (!remoteUrl) {
+                  _context.next = 12;
                   break;
                 }
-                mediaItem.url = uploadResult.url;
+                mediaItem.url = remoteUrl;
                 mediaItem.uploading = false;
 
                 // 更新表单数据
-                _this6.postForm.mediaUrls.push(uploadResult.url);
+                _this6.postForm.mediaUrls.push(remoteUrl);
                 _this6.postForm.mediaTypes.push(mediaType);
-                _context.next = 12;
+                _context.next = 13;
                 break;
-              case 11:
-                throw new Error('上传失败：服务器未返回文件URL');
               case 12:
-                _context.next = 21;
+                throw new Error('上传失败：服务器未返回文件URL');
+              case 13:
+                _context.next = 22;
                 break;
-              case 14:
-                _context.prev = 14;
+              case 15:
+                _context.prev = 15;
                 _context.t0 = _context["catch"](0);
                 console.error('媒体上传失败:', _context.t0);
                 mediaItem.uploading = false;
@@ -600,19 +601,19 @@ var _default = {
                 if (index > -1) {
                   _this6.selectedMedia.splice(index, 1);
                 }
-              case 21:
+              case 22:
               case "end":
                 return _context.stop();
             }
           }
-        }, _callee, null, [[0, 14]]);
+        }, _callee, null, [[0, 15]]);
       }))();
     },
     // 上传视频缩略图
     uploadVideoThumbnail: function uploadVideoThumbnail(mediaItem) {
       var _this7 = this;
       return (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee2() {
-        var thumbnailResult, index;
+        var thumbnailResult, thumbnailUrl, index;
         return _regenerator.default.wrap(function _callee2$(_context2) {
           while (1) {
             switch (_context2.prev = _context2.next) {
@@ -624,23 +625,24 @@ var _default = {
                 });
               case 3:
                 thumbnailResult = _context2.sent;
-                if (!(thumbnailResult && thumbnailResult.url)) {
-                  _context2.next = 9;
+                thumbnailUrl = thumbnailResult && (thumbnailResult.url || thumbnailResult.result);
+                if (!thumbnailUrl) {
+                  _context2.next = 10;
                   break;
                 }
-                mediaItem.thumbnail = thumbnailResult.url;
+                mediaItem.thumbnail = thumbnailUrl;
 
                 // 再上传视频文件
-                _this7.uploadSingleMedia(mediaItem, 1);
-                _context2.next = 10;
+                _this7.uploadSingleMedia(mediaItem, 2);
+                _context2.next = 11;
                 break;
-              case 9:
-                throw new Error('缩略图上传失败');
               case 10:
-                _context2.next = 18;
+                throw new Error('缩略图上传失败');
+              case 11:
+                _context2.next = 19;
                 break;
-              case 12:
-                _context2.prev = 12;
+              case 13:
+                _context2.prev = 13;
                 _context2.t0 = _context2["catch"](0);
                 console.error('视频缩略图上传失败:', _context2.t0);
                 uni.showToast({
@@ -653,12 +655,12 @@ var _default = {
                 if (index > -1) {
                   _this7.selectedMedia.splice(index, 1);
                 }
-              case 18:
+              case 19:
               case "end":
                 return _context2.stop();
             }
           }
-        }, _callee2, null, [[0, 12]]);
+        }, _callee2, null, [[0, 13]]);
       }))();
     },
     // 移除媒体

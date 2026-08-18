@@ -45,13 +45,16 @@
 		<view class="services-section">
 			<view class="section-title">我的服务</view>
 			<view class="services-grid">
-				<!-- 房屋信息绑定 -->
-				<view class="service-card" @click="goToHouseBinding">
-					<view class="service-icon house-binding">
-						<u-icon name="home" size="28" color="#07c160"></u-icon>
+					<!-- 房屋信息绑定 -->
+					<view class="service-card" @click="goToHouseBinding">
+						<view class="service-icon house-binding">
+							<u-icon name="home" size="28" color="#07c160"></u-icon>
+						</view>
+						<text class="service-title">房屋信息</text>
+						<view class="service-status" :class="{ verified: hasHouseBinding }">
+							{{ hasHouseBinding ? '已绑定' : '未绑定' }}
+						</view>
 					</view>
-					<text class="service-title">房屋信息</text>
-				</view>
 
         <!-- 电子钱包 -->
         <view class="service-card" @click="goToWallet">
@@ -196,11 +199,13 @@
 
 <script>
   import {sign, signInfo, userMe, signStatus} from "../../api/list/login";
+  import {getBinding} from "../../api/list/house-binding";
 	export default {
 		data() {
 			return {
 				statusBarHeight: 0,
 				navBarHeight: 0,
+				hasHouseBinding: false,
 				userInfo: uni.getStorageSync('wyUserInfo') || {
 					avatar: null,
 					nickname: null,
@@ -234,6 +239,7 @@
         this.getSignStatus()
         this.getUserMe()
         this.getSignInfo()
+	        this.getHouseBindingStatus()
       },
 
       // 状态栏目高度
@@ -274,6 +280,14 @@
       getSignInfo(){
         signInfo().then(res=>{
           this.points = res || {}
+        })
+      },
+      // 查询房屋绑定状态
+      getHouseBindingStatus(){
+        getBinding().then(res => {
+          this.hasHouseBinding = Array.isArray(res) && res.length > 0
+        }).catch(() => {
+          this.hasHouseBinding = false
         })
       },
 

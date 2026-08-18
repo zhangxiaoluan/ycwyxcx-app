@@ -308,8 +308,9 @@ export default {
 
         .label {
           color: #999;
-          width: 100rpx;
+          width: 140rpx;
           flex-shrink: 0;
+          white-space: nowrap;
         }
 
         .value {

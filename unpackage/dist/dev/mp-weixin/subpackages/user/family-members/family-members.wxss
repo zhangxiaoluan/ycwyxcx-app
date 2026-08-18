@@ -25,196 +25,238 @@
 /* 透明度 */
 /* 文章场景相关 */
 .family-members-page {
-  background: linear-gradient(to right, #e0ecfa 0%, #f4f6f9 50%, #f6f4fc 100%);
+  background: #f5f7fa;
   min-height: 100vh;
+  padding-bottom: 140rpx;
 }
-.family-members-page .header {
-  background: #3b5598;
-  padding: 40rpx 35rpx;
+.family-members-page .page-header {
+  background: linear-gradient(135deg, #3b5598 0%, #4a6bb5 100%);
+  padding: 40rpx 35rpx 60rpx;
   color: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
-.family-members-page .header .title {
-  font-size: 36rpx;
+.family-members-page .page-header .header-title {
+  display: block;
+  font-size: 40rpx;
   font-weight: 600;
+  margin-bottom: 10rpx;
 }
-.family-members-page .header .add-btn {
-  display: flex;
-  align-items: center;
-  background: #415594;
-  border-radius: 20rpx;
-  padding: 12rpx 20rpx;
-  font-size: 24rpx;
-}
-.family-members-page .header .add-btn text {
-  margin-left: 8rpx;
+.family-members-page .page-header .header-desc {
+  display: block;
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.75);
 }
 .family-members-page .content {
-  padding: 35rpx;
+  padding: 0 30rpx;
+  margin-top: -30rpx;
 }
-.family-members-page .content .members-list .member-item {
+.family-members-page .content .members-list .member-card {
   background: white;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
+  margin-bottom: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+.family-members-page .content .members-list .member-card .card-main {
+  display: flex;
+  align-items: center;
   padding: 30rpx;
-  margin-bottom: 20rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
-.family-members-page .content .members-list .member-item .member-info {
-  display: flex;
-  align-items: center;
-  flex: 1;
+.family-members-page .content .members-list .member-card .card-main .member-avatar {
+  margin-right: 24rpx;
+  flex-shrink: 0;
 }
-.family-members-page .content .members-list .member-item .member-info .member-avatar {
-  margin-right: 20rpx;
-}
-.family-members-page .content .members-list .member-item .member-info .member-avatar .avatar {
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 40rpx;
-  background: #f0f0f0;
-}
-.family-members-page .content .members-list .member-item .member-info .member-details {
-  flex: 1;
-}
-.family-members-page .content .members-list .member-item .member-info .member-details .member-name {
-  display: block;
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 8rpx;
-}
-.family-members-page .content .members-list .member-item .member-info .member-details .member-relation {
-  font-size: 24rpx;
-  color: #666;
-  margin-bottom: 12rpx;
-}
-.family-members-page .content .members-list .member-item .member-info .member-details .member-permissions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8rpx;
-}
-.family-members-page .content .members-list .member-item .member-info .member-details .member-permissions .permission-tag {
-  background: #e6f7ff;
-  color: #1890ff;
-  font-size: 20rpx;
-  padding: 4rpx 12rpx;
-  border-radius: 12rpx;
-}
-.family-members-page .content .members-list .member-item .member-actions {
-  display: flex;
-  gap: 15rpx;
-}
-.family-members-page .content .members-list .member-item .member-actions .action-btn {
-  width: 60rpx;
-  height: 60rpx;
+.family-members-page .content .members-list .member-card .card-main .member-avatar .avatar-img {
+  width: 100rpx;
+  height: 100rpx;
   border-radius: 50%;
+  background: #f0f2f5;
+}
+.family-members-page .content .members-list .member-card .card-main .member-avatar .avatar-default {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b5598 0%, #5a7bc8 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid #e0e0e0;
-  background: white;
 }
-.family-members-page .content .members-list .member-item .member-actions .action-btn.edit {
-  border-color: #3b5598;
+.family-members-page .content .members-list .member-card .card-main .member-avatar .avatar-default .avatar-letter {
+  color: white;
+  font-size: 40rpx;
+  font-weight: 600;
 }
-.family-members-page .content .members-list .member-item .member-actions .action-btn.delete {
-  border-color: #f5222d;
+.family-members-page .content .members-list .member-card .card-main .member-info {
+  flex: 1;
+  min-width: 0;
+}
+.family-members-page .content .members-list .member-card .card-main .member-info .info-top {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+.family-members-page .content .members-list .member-card .card-main .member-info .info-top .member-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-right: 16rpx;
+}
+.family-members-page .content .members-list .member-card .card-main .member-info .info-top .relation-tag {
+  background: #eef2ff;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+}
+.family-members-page .content .members-list .member-card .card-main .member-info .info-top .relation-tag text {
+  font-size: 22rpx;
+  color: #3b5598;
+}
+.family-members-page .content .members-list .member-card .card-main .member-info .info-bottom {
+  display: flex;
+  align-items: center;
+}
+.family-members-page .content .members-list .member-card .card-main .member-info .info-bottom .member-phone {
+  font-size: 26rpx;
+  color: #999;
+  margin-left: 8rpx;
+}
+.family-members-page .content .members-list .member-card .card-actions {
+  display: flex;
+  border-top: 1rpx solid #f0f0f0;
+  height: 88rpx;
+}
+.family-members-page .content .members-list .member-card .card-actions .action-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+.family-members-page .content .members-list .member-card .card-actions .action-item text {
+  font-size: 26rpx;
+  color: #666;
+}
+.family-members-page .content .members-list .member-card .card-actions .action-item:active {
+  background: #f8f9fa;
+}
+.family-members-page .content .members-list .member-card .card-actions .action-divider {
+  width: 1rpx;
+  background: #f0f0f0;
+  margin: 20rpx 0;
 }
 .family-members-page .content .empty-state {
   text-align: center;
-  padding: 100rpx 30rpx;
+  padding: 120rpx 40rpx;
 }
 .family-members-page .content .empty-state .empty-icon {
-  font-size: 120rpx;
   margin-bottom: 30rpx;
 }
 .family-members-page .content .empty-state .empty-text {
   display: block;
   font-size: 32rpx;
   color: #333;
-  margin-bottom: 10rpx;
   font-weight: 600;
+  margin-bottom: 12rpx;
 }
 .family-members-page .content .empty-state .empty-desc {
   display: block;
   font-size: 26rpx;
   color: #999;
-  margin-bottom: 40rpx;
+  margin-bottom: 50rpx;
 }
-.family-members-page .content .empty-state .empty-add-btn {
-  background: #3b5598;
+.family-members-page .fab-container {
+  position: fixed;
+  bottom: 40rpx;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+          transform: translateX(-50%);
+  z-index: 1000;
+}
+.family-members-page .fab-container .fab-button {
+  background: linear-gradient(135deg, #3b5598 0%, #4a6bb5 100%);
   color: white;
   border: none;
-  border-radius: 20rpx;
-  padding: 20rpx 40rpx;
+  border-radius: 50rpx;
+  height: 90rpx;
+  padding: 0 50rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  box-shadow: 0 8rpx 24rpx rgba(59, 85, 152, 0.35);
   font-size: 28rpx;
   font-weight: 600;
-  display: inline-flex;
-  align-items: center;
 }
-.family-members-page .content .empty-state .empty-add-btn text {
-  margin-left: 10rpx;
+.family-members-page .modal-form {
+  width: 100%;
+  padding: 10rpx 0;
 }
 .family-members-page .modal-form .form-item {
+  margin-bottom: 24rpx;
+}
+.family-members-page .modal-form .form-item.avatar-item {
+  display: flex;
+  justify-content: center;
   margin-bottom: 30rpx;
 }
-.family-members-page .modal-form .form-item .form-label {
-  display: block;
-  font-size: 28rpx;
-  color: #333;
-  margin-bottom: 15rpx;
-  font-weight: 500;
+.family-members-page .modal-form .form-item.avatar-item .avatar-upload {
+  position: relative;
 }
-.family-members-page .modal-form .form-item .form-input {
-  width: 100%;
-  height: 80rpx;
-  border: 1rpx solid #e0e0e0;
-  border-radius: 8rpx;
-  padding: 0 20rpx;
-  font-size: 28rpx;
+.family-members-page .modal-form .form-item.avatar-item .avatar-upload .avatar-preview {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  border: 4rpx solid #f0f2f5;
 }
-.family-members-page .modal-form .form-item .picker {
-  width: 100%;
-  height: 80rpx;
-  border: 1rpx solid #e0e0e0;
-  border-radius: 8rpx;
-  padding: 0 20rpx;
-  font-size: 28rpx;
-  color: #333;
+.family-members-page .modal-form .form-item.avatar-item .avatar-upload .avatar-placeholder {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  background: #f5f7fa;
+  border: 2rpx dashed #d0d8e8;
   display: flex;
-  align-items: center;
-}
-.family-members-page .modal-form .form-item .avatar-upload {
-  border: 2rpx dashed #d9d9d9;
-  border-radius: 12rpx;
-  padding: 40rpx;
-  text-align: center;
-}
-.family-members-page .modal-form .form-item .avatar-upload .avatar-preview {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 60rpx;
-}
-.family-members-page .modal-form .form-item .avatar-upload .avatar-placeholder {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 60rpx;
-  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #f8f9fa;
 }
-.family-members-page .modal-form .form-item .permissions-group .permission-item {
+.family-members-page .modal-form .form-item.avatar-item .avatar-upload .avatar-placeholder .placeholder-text {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+.family-members-page .modal-form .form-item .input-wrap {
   display: flex;
   align-items: center;
-  margin-bottom: 20rpx;
+  height: 88rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.2s;
 }
-.family-members-page .modal-form .form-item .permissions-group .permission-item text {
-  margin-left: 15rpx;
+.family-members-page .modal-form .form-item .input-wrap:focus-within {
+  background: white;
+  border-color: #3b5598;
+}
+.family-members-page .modal-form .form-item .input-wrap .input-icon {
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+.family-members-page .modal-form .form-item .input-wrap .form-input {
+  flex: 1;
+  height: 100%;
   font-size: 28rpx;
   color: #333;
+  background: transparent;
+}
+.family-members-page .modal-form .form-item .input-wrap .arrow-icon {
+  flex-shrink: 0;
+}
+.family-members-page .modal-form .form-item .picker-wrap {
+  justify-content: space-between;
+}
+.family-members-page .modal-form .form-item .picker-wrap .picker-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333;
+}
+.family-members-page .modal-form .form-item .picker-wrap .picker-text.placeholder {
+  color: #999;
 }

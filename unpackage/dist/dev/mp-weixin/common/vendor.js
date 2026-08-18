@@ -19555,6 +19555,9 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.articleCarousel = articleCarousel;
 exports.getArticleDetail = getArticleDetail;
+exports.getHomeActivities = getHomeActivities;
+exports.getHomeNotices = getHomeNotices;
+exports.homeSummary = homeSummary;
 exports.securityCheckin = securityCheckin;
 var _request = __webpack_require__(/*! ../request */ 166);
 function articleCarousel() {
@@ -19576,6 +19579,43 @@ function securityCheckin(data) {
     url: '/app/api/security-checkin',
     method: 'post',
     data: data
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+/**
+ * 获取首页聚合数据
+ */
+function homeSummary() {
+  var json = {
+    url: '/app/home/summary',
+    method: 'get'
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+/**
+ * 获取首页公告列表（最近 3 条置顶或最新公告）
+ */
+function getHomeNotices() {
+  var json = {
+    url: '/app/announcement/top',
+    method: 'get'
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+/**
+ * 获取首页社区动态列表（最近 4 条）
+ */
+function getHomeActivities() {
+  var json = {
+    url: '/app/community/post/list',
+    method: 'post',
+    data: {
+      page: 1,
+      size: 4
+    }
   };
   return (0, _request.sendRequest)(json);
 }
@@ -19602,7 +19642,7 @@ var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/run
 var _utils = __webpack_require__(/*! @/utils */ 167);
 function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
 function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
-var BASE_URL = 'http://127.0.0.1:18802';
+var BASE_URL = 'http://localhost:18802';
 var TX_BASE_URL = 'https://apis.map.qq.com';
 var sendRequest = function sendRequest(target, config) {
   var token = uni.getStorageSync('token');
@@ -19723,16 +19763,21 @@ var wxSendRequest = function wxSendRequest(target, config) {
 exports.wxSendRequest = wxSendRequest;
 var sendUpload = /*#__PURE__*/function () {
   var _ref = (0, _asyncToGenerator2.default)( /*#__PURE__*/_regenerator.default.mark(function _callee(url, filePath, file) {
+    var token;
     return _regenerator.default.wrap(function _callee$(_context) {
       while (1) {
         switch (_context.prev = _context.next) {
           case 0:
+            token = uni.getStorageSync('token');
             return _context.abrupt("return", new Promise(function (resolve, reject) {
               uni.uploadFile({
                 url: BASE_URL + url,
                 filePath: filePath,
                 file: file,
                 name: 'file',
+                header: {
+                  Cookie: "satoken=".concat(token)
+                },
                 success: function success(res) {
                   var data = JSON.parse(res.data);
                   resolve(data);
@@ -19743,7 +19788,7 @@ var sendUpload = /*#__PURE__*/function () {
                 }
               });
             }));
-          case 1:
+          case 2:
           case "end":
             return _context.stop();
         }
@@ -20042,7 +20087,131 @@ function uploadFile(filePath, file) {
 }
 
 /***/ }),
-/* 177 */,
+/* 177 */
+/*!*******************************************************************!*\
+  !*** D:/zknproject/ycwyxcx/ycwyxcx-app/api/list/house-binding.js ***!
+  \*******************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.addUserPlate = addUserPlate;
+exports.deleteUserPlate = deleteUserPlate;
+exports.getBinding = getBinding;
+exports.getBuildings = getBuildings;
+exports.getCommunities = getCommunities;
+exports.getRooms = getRooms;
+exports.getUserPlates = getUserPlates;
+exports.houseBindings = houseBindings;
+exports.houseBindingsDel = houseBindingsDel;
+exports.submitHouseBinding = submitHouseBinding;
+var _request = __webpack_require__(/*! ../request */ 166);
+// 绑定记录
+function houseBindings(params) {
+  var json = {
+    url: '/app/property/binding/my-bindings',
+    method: 'get',
+    data: params
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 解除绑定
+function houseBindingsDel(bindingId) {
+  var json = {
+    url: '/app/property/binding/unbind/' + bindingId,
+    method: 'post'
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 通过的绑定
+function getBinding() {
+  var json = {
+    url: '/app/property/binding/approved-bindings',
+    method: 'get'
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 获取小区列表
+function getCommunities() {
+  var json = {
+    url: '/app/property/selection/communities',
+    method: 'get'
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 获取楼栋列表
+function getBuildings(communityId) {
+  var json = {
+    url: '/app/property/selection/buildings',
+    method: 'get',
+    data: {
+      communityId: communityId
+    }
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 获取房间列表
+function getRooms(communityId, buildingId) {
+  var json = {
+    url: '/app/property/selection/rooms',
+    method: 'get',
+    data: {
+      communityId: communityId,
+      buildingId: buildingId
+    }
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 提交房屋绑定
+function submitHouseBinding(params) {
+  var json = {
+    url: '/app/property/binding/apply',
+    method: 'post',
+    data: params
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 获取用户车牌列表
+function getUserPlates() {
+  var json = {
+    url: '/app/plate/list',
+    method: 'get'
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 添加车牌
+function addUserPlate(params) {
+  var json = {
+    url: '/app/plate/add',
+    method: 'post',
+    data: params
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 删除车牌
+function deleteUserPlate(id) {
+  var json = {
+    url: '/app/plate/' + id,
+    method: 'delete'
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+/***/ }),
 /* 178 */,
 /* 179 */,
 /* 180 */,
@@ -20050,7 +20219,8 @@ function uploadFile(filePath, file) {
 /* 182 */,
 /* 183 */,
 /* 184 */,
-/* 185 */
+/* 185 */,
+/* 186 */
 /*!*************************************************************!*\
   !*** D:/zknproject/ycwyxcx/ycwyxcx-app/pages/login/auth.js ***!
   \*************************************************************/
@@ -20444,7 +20614,6 @@ exports.getAuth = getAuth;
 /* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
 
 /***/ }),
-/* 186 */,
 /* 187 */,
 /* 188 */,
 /* 189 */,
@@ -20460,131 +20629,7 @@ exports.getAuth = getAuth;
 /* 199 */,
 /* 200 */,
 /* 201 */,
-/* 202 */
-/*!*******************************************************************!*\
-  !*** D:/zknproject/ycwyxcx/ycwyxcx-app/api/list/house-binding.js ***!
-  \*******************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.addUserPlate = addUserPlate;
-exports.deleteUserPlate = deleteUserPlate;
-exports.getBinding = getBinding;
-exports.getBuildings = getBuildings;
-exports.getCommunities = getCommunities;
-exports.getRooms = getRooms;
-exports.getUserPlates = getUserPlates;
-exports.houseBindings = houseBindings;
-exports.houseBindingsDel = houseBindingsDel;
-exports.submitHouseBinding = submitHouseBinding;
-var _request = __webpack_require__(/*! ../request */ 166);
-// 绑定记录
-function houseBindings(params) {
-  var json = {
-    url: '/app/property/binding/my-bindings',
-    method: 'get',
-    data: params
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-// 解除绑定
-function houseBindingsDel(bindingId) {
-  var json = {
-    url: '/app/property/binding/unbind/' + bindingId,
-    method: 'post'
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-// 通过的绑定
-function getBinding() {
-  var json = {
-    url: '/app/property/binding/approved-bindings',
-    method: 'get'
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-// 获取小区列表
-function getCommunities() {
-  var json = {
-    url: '/app/property/selection/communities',
-    method: 'get'
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-// 获取楼栋列表
-function getBuildings(communityId) {
-  var json = {
-    url: '/app/property/selection/buildings',
-    method: 'get',
-    data: {
-      communityId: communityId
-    }
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-// 获取房间列表
-function getRooms(communityId, buildingId) {
-  var json = {
-    url: '/app/property/selection/rooms',
-    method: 'get',
-    data: {
-      communityId: communityId,
-      buildingId: buildingId
-    }
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-// 提交房屋绑定
-function submitHouseBinding(params) {
-  var json = {
-    url: '/app/property/binding/apply',
-    method: 'post',
-    data: params
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-// 获取用户车牌列表
-function getUserPlates() {
-  var json = {
-    url: '/app/plate/list',
-    method: 'get'
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-// 添加车牌
-function addUserPlate(params) {
-  var json = {
-    url: '/app/plate/add',
-    method: 'post',
-    data: params
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-// 删除车牌
-function deleteUserPlate(id) {
-  var json = {
-    url: '/app/plate/' + id,
-    method: 'delete'
-  };
-  return (0, _request.sendRequest)(json);
-}
-
-/***/ }),
+/* 202 */,
 /* 203 */,
 /* 204 */,
 /* 205 */,
@@ -20614,20 +20659,79 @@ function deleteUserPlate(id) {
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.familyMembers = familyMembers;
+exports.addFamilyMember = addFamilyMember;
+exports.deleteFamilyMember = deleteFamilyMember;
+exports.getFamilyMemberList = getFamilyMemberList;
+exports.updateFamilyMember = updateFamilyMember;
 var _request = __webpack_require__(/*! ../request */ 166);
-//
-function familyMembers(params) {
+// 获取家庭成员列表
+function getFamilyMemberList() {
   var json = {
-    url: '/app/property/binding/family-members',
-    method: 'get',
-    data: params
+    url: '/app/property/family-member/list',
+    method: 'get'
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 新增家庭成员
+function addFamilyMember(data) {
+  var json = {
+    url: '/app/property/family-member',
+    method: 'post',
+    data: data
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 更新家庭成员
+function updateFamilyMember(id, data) {
+  var json = {
+    url: '/app/property/family-member/' + id,
+    method: 'put',
+    data: data
+  };
+  return (0, _request.sendRequest)(json);
+}
+
+// 删除家庭成员
+function deleteFamilyMember(id) {
+  var json = {
+    url: '/app/property/family-member/' + id,
+    method: 'delete'
   };
   return (0, _request.sendRequest)(json);
 }
 
 /***/ }),
-/* 220 */,
+/* 220 */
+/*!************************************************************!*\
+  !*** D:/zknproject/ycwyxcx/ycwyxcx-app/api/list/upload.js ***!
+  \************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.uploadFile = uploadFile;
+exports.uploadFiles = uploadFiles;
+var _request = __webpack_require__(/*! ../request */ 166);
+// 上传头像 单张
+function uploadFile(filePath, file) {
+  var url = '/app/common/storage/upload';
+  return (0, _request.sendUpload)(url, filePath, file);
+}
+
+// 上传图片多张
+function uploadFiles(fileList) {
+  var url = '/app/common/storage/uploads';
+  return (0, _request.sendUploads)(url, fileList);
+}
+
+/***/ }),
 /* 221 */,
 /* 222 */,
 /* 223 */,
@@ -20643,7 +20747,8 @@ function familyMembers(params) {
 /* 233 */,
 /* 234 */,
 /* 235 */,
-/* 236 */
+/* 236 */,
+/* 237 */
 /*!**********************************************************!*\
   !*** D:/zknproject/ycwyxcx/ycwyxcx-app/api/list/user.js ***!
   \**********************************************************/
@@ -20690,7 +20795,6 @@ function geocoderLocation(params) {
 }
 
 /***/ }),
-/* 237 */,
 /* 238 */,
 /* 239 */,
 /* 240 */,
@@ -20722,7 +20826,8 @@ function geocoderLocation(params) {
 /* 266 */,
 /* 267 */,
 /* 268 */,
-/* 269 */
+/* 269 */,
+/* 270 */
 /*!*****************************************************************!*\
   !*** D:/zknproject/ycwyxcx/ycwyxcx-app/api/list/points-mall.js ***!
   \*****************************************************************/
@@ -20774,7 +20879,6 @@ function getExchangeRecords(params) {
 }
 
 /***/ }),
-/* 270 */,
 /* 271 */,
 /* 272 */,
 /* 273 */,
@@ -20782,7 +20886,8 @@ function getExchangeRecords(params) {
 /* 275 */,
 /* 276 */,
 /* 277 */,
-/* 278 */
+/* 278 */,
+/* 279 */
 /*!***********************************************************!*\
   !*** D:/zknproject/ycwyxcx/ycwyxcx-app/api/list/tasks.js ***!
   \***********************************************************/
@@ -20899,7 +21004,6 @@ function publishTask(data) {
 }
 
 /***/ }),
-/* 279 */,
 /* 280 */,
 /* 281 */,
 /* 282 */,
@@ -20915,35 +21019,7 @@ function publishTask(data) {
 /* 292 */,
 /* 293 */,
 /* 294 */,
-/* 295 */
-/*!************************************************************!*\
-  !*** D:/zknproject/ycwyxcx/ycwyxcx-app/api/list/upload.js ***!
-  \************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.uploadFile = uploadFile;
-exports.uploadFiles = uploadFiles;
-var _request = __webpack_require__(/*! ../request */ 166);
-// 上传头像 单张
-function uploadFile(filePath, file) {
-  var url = '/app/common/storage/upload';
-  return (0, _request.sendUpload)(url, filePath, file);
-}
-
-// 上传图片多张
-function uploadFiles(fileList) {
-  var url = '/app/common/storage/uploads';
-  return (0, _request.sendUploads)(url, fileList);
-}
-
-/***/ }),
+/* 295 */,
 /* 296 */,
 /* 297 */,
 /* 298 */,

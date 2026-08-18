@@ -37,7 +37,7 @@
         </view>
       </view>
 
-      <view class="cell-item">
+      <view class="cell-item" @click="onPhoneClick">
         <view class="cell-left">
           <text class="cell-title">电话</text>
         </view>
@@ -120,6 +120,14 @@ export default {
 
   },
   methods: {
+    onPhoneClick() {
+      uni.showToast({
+        title: '手机号通过微信授权获取，不支持修改',
+        icon: 'none',
+        duration: 2000
+      })
+    },
+
     loadUserInfo() {
       userMe().then(res => {
         uni.setStorageSync('wyUserInfo', { ...this.userInfo, ...res });

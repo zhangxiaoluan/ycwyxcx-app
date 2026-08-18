@@ -100,6 +100,9 @@ __webpack_require__.r(__webpack_exports__);
 var components
 try {
   components = {
+    uLoadingIcon: function () {
+      return Promise.all(/*! import() | uni_modules/uview-ui/components/u-loading-icon/u-loading-icon */[__webpack_require__.e("common/vendor"), __webpack_require__.e("uni_modules/uview-ui/components/u-loading-icon/u-loading-icon")]).then(__webpack_require__.bind(null, /*! @/uni_modules/uview-ui/components/u-loading-icon/u-loading-icon.vue */ 447))
+    },
     uIcon: function () {
       return Promise.all(/*! import() | uni_modules/uview-ui/components/u-icon/u-icon */[__webpack_require__.e("common/vendor"), __webpack_require__.e("uni_modules/uview-ui/components/u-icon/u-icon")]).then(__webpack_require__.bind(null, /*! @/uni_modules/uview-ui/components/u-icon/u-icon.vue */ 438))
     },
@@ -125,21 +128,40 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  var l0 = _vm.convenienceServices.slice(0, 8)
-  if (!_vm._isMounted) {
-    _vm.e0 = function ($event, service) {
-      var _temp = arguments[arguments.length - 1].currentTarget.dataset,
-        _temp2 = _temp.eventParams || _temp["event-params"],
-        service = _temp2.service
-      var _temp, _temp2
-      return _vm.goToService(service)
-    }
-  }
+  var g0 =
+    _vm.isLoading &&
+    _vm.banners.length === 0 &&
+    _vm.notices.length === 0 &&
+    _vm.activities.length === 0
+  var g1 = _vm.notices.length
+  var g2 = !(g1 > 0) ? _vm.notices.length : null
+  var g3 = _vm.activities.length
+  var l1 =
+    g3 > 0
+      ? _vm.__map(_vm.activities, function (activity, __i1__) {
+          var $orig = _vm.__get_orig(activity)
+          var g4 = activity.images && activity.images.length
+          var g5 = g4 ? Math.min(activity.images.length, 3) : null
+          var l0 = g4 ? activity.images.slice(0, 3) : null
+          return {
+            $orig: $orig,
+            g4: g4,
+            g5: g5,
+            l0: l0,
+          }
+        })
+      : null
+  var g6 = _vm.activities.length
   _vm.$mp.data = Object.assign(
     {},
     {
       $root: {
-        l0: l0,
+        g0: g0,
+        g1: g1,
+        g2: g2,
+        g3: g3,
+        l1: l1,
+        g6: g6,
       },
     }
   )
@@ -358,100 +380,91 @@ var _home = __webpack_require__(/*! @/api/list/home */ 165);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 var _default = {
   data: function data() {
     return {
       statusBarHeight: 0,
       navBarHeight: 0,
-      currentLocation: '智慧小区A区',
-      unreadCount: 3,
-      searchKeyword: '',
       currentBannerIndex: 0,
       imageLoaded: {},
-      propertyFeeStatus: 'normal',
-      repairStats: {
-        pending: 2,
-        processing: 3,
-        completed: 15
+      summary: {
+        currentLocation: '智慧小区 A 区',
+        paymentStatus: {
+          pending: false,
+          amount: 0
+        },
+        repairStats: {
+          pending: 0,
+          processing: 0
+        },
+        unreadNoticeCount: 0
       },
-      banners: [
-        // {
-        //   id: 1,
-        //   image: 'https://picsum.photos/360/166?id=1',
-        //   title: '物业费缴费优惠活动',
-        //   desc: '本月缴费享9折优惠',
-        //   url: '/pages/payment/property-fee',
-        //   type: 'promotion'
-        // },
-      ],
-      quickRepairItems: [{
-        id: 1,
-        name: '水电维修',
-        icon: 'zap',
-        color: '#ff6b35'
-      }, {
-        id: 2,
-        name: '空调维修',
-        icon: 'wind',
-        color: '#07c160'
-      }, {
-        id: 3,
-        name: '管道漏水',
-        icon: 'droplet',
-        color: '#3b5598'
-      }, {
-        id: 4,
-        name: '门锁维修',
-        icon: 'lock',
-        color: '#9c27b0'
-      }],
-      convenienceServices: [
-      // { id: 1, name: '访客登记', icon: 'home', color: '#3b5598', bgColor: 'rgba(59, 85, 152, 0.1)' },
-      // { id: 2, name: '快递代收', icon: 'home', color: '#ff6b35', bgColor: 'rgba(255, 107, 53, 0.1)' },
-      {
-        id: 3,
-        name: '社区活动',
-        icon: 'home',
-        color: '#07c160',
-        bgColor: 'rgba(7, 193, 96, 0.1)'
-      },
-      // { id: 4, name: '周边商家', icon: 'home', color: '#f5222d', bgColor: 'rgba(245, 34, 45, 0.1)' },
-      // { id: 5, name: '家政服务', icon: 'home', color: '#9c27b0', bgColor: 'rgba(156, 39, 176, 0.1)' },
-      // { id: 6, name: '车辆管理', icon: 'car', color: '#ff6b35', bgColor: 'rgba(255, 107, 53, 0.1)' },
-      {
-        id: 7,
-        name: '安保打卡',
-        icon: 'map',
-        color: '#e74c3c',
-        bgColor: 'rgba(231, 76, 60, 0.1)'
-      }],
-      notices: [{
-        id: 1,
-        title: '物业费缴费提醒',
-        time: '2小时前',
-        type: 'payment',
-        read: false
-      }, {
-        id: 2,
-        title: '停水通知：明日维修',
-        time: '1天前',
-        type: 'maintenance',
-        read: false
-      }, {
-        id: 3,
-        title: '社区联欢活动报名',
-        time: '3天前',
-        type: 'activity',
-        read: true
-      }]
+      banners: [],
+      notices: [],
+      activities: [],
+      isLoading: false
     };
   },
   onLoad: function onLoad() {},
   onShow: function onShow() {
     this.getStatusBarHeight();
-    this.loadData();
-    this.initBannerImages();
-    this.loadUnreadCount();
+    this.refreshHomeData();
+  },
+  onPullDownRefresh: function onPullDownRefresh() {
+    this.refreshHomeData(function () {
+      uni.stopPullDownRefresh();
+    });
   },
   methods: {
     getStatusBarHeight: function getStatusBarHeight() {
@@ -468,39 +481,81 @@ var _default = {
         }
       }
     },
-    initBannerImages: function initBannerImages() {
+    refreshHomeData: function refreshHomeData(callback) {
       var _this = this;
-      (0, _home.articleCarousel)().then(function (response) {
-        console.log(response);
-        // 初始化banner图片加载状态
-        _this.banners = response || [];
-        // this.banners.forEach((banner, index) => {
-        //   this.$set(this.imageLoaded, index, false)
-        // })
+      this.isLoading = true;
+      Promise.all([this.loadSummary(), this.initBannerImages(), this.loadNotices(), this.loadActivities()]).finally(function () {
+        _this.isLoading = false;
+        if (typeof callback === 'function') {
+          callback();
+        }
       });
     },
-    loadData: function loadData() {
-      // 模拟加载用户缴费状态
-      this.loadPaymentStatus();
+    loadSummary: function loadSummary() {
+      var _this2 = this;
+      return (0, _home.homeSummary)().then(function (res) {
+        if (res) {
+          _this2.summary = {
+            currentLocation: res.currentLocation || '智慧小区 A 区',
+            paymentStatus: res.paymentStatus || {
+              pending: false,
+              amount: 0
+            },
+            repairStats: res.repairStats || {
+              pending: 0,
+              processing: 0
+            },
+            unreadNoticeCount: res.unreadNoticeCount || 0
+          };
+        }
+      }).catch(function (err) {
+        console.error('加载首页摘要失败', err);
+      });
     },
-    loadPaymentStatus: function loadPaymentStatus() {
-      // 模拟检查物业费状态
-      var dueDate = new Date();
-      dueDate.setDate(dueDate.getDate() + 5);
-      if (dueDate.getTime() < Date.now()) {
-        this.propertyFeeStatus = 'overdue';
-      } else {
-        this.propertyFeeStatus = 'normal';
-      }
+    loadNotices: function loadNotices() {
+      var _this3 = this;
+      return (0, _home.getHomeNotices)().then(function (res) {
+        _this3.notices = (res || []).slice(0, 3);
+      }).catch(function (err) {
+        console.error('加载公告失败', err);
+        _this3.notices = [];
+      });
     },
-    loadUnreadCount: function loadUnreadCount() {
-      // 模拟获取未读消息数量
-      this.unreadCount = this.notices.filter(function (n) {
-        return !n.read;
-      }).length;
+    loadActivities: function loadActivities() {
+      var _this4 = this;
+      return (0, _home.getHomeActivities)().then(function (res) {
+        // 后端返回分页对象，实际列表数据在 records 字段中
+        var records = res && res.records ? res.records : Array.isArray(res) ? res : [];
+        _this4.activities = records.slice(0, 4).map(function (post) {
+          var images = (post.mediaList || []).map(function (media) {
+            return media.url;
+          }).filter(Boolean);
+          return {
+            id: post.id,
+            images: images,
+            avatar: post.userAvatar,
+            authorName: post.userName,
+            nickname: post.userName,
+            publishTime: post.createdAt,
+            createTime: post.createdAt,
+            summary: post.content || post.title,
+            title: post.title,
+            content: post.content
+          };
+        });
+      }).catch(function (err) {
+        console.error('加载动态失败', err);
+        _this4.activities = [];
+      });
     },
-    onSearchInput: function onSearchInput(e) {
-      this.searchKeyword = e.detail.value;
+    initBannerImages: function initBannerImages() {
+      var _this5 = this;
+      return (0, _home.articleCarousel)().then(function (response) {
+        _this5.banners = response || [];
+      }).catch(function (err) {
+        console.error('加载轮播失败', err);
+        _this5.banners = [];
+      });
     },
     onBannerClick: function onBannerClick(banner) {
       uni.navigateTo({
@@ -519,15 +574,6 @@ var _default = {
     onImageLoad: function onImageLoad(index) {
       this.$set(this.imageLoaded, index, true);
     },
-    getTypeText: function getTypeText(type) {
-      var typeMap = {
-        promotion: '优惠',
-        activity: '活动',
-        announcement: '公告',
-        service: '服务'
-      };
-      return typeMap[type] || '推荐';
-    },
     // 导航方法
     goToNotifications: function goToNotifications() {
       uni.navigateTo({
@@ -536,7 +582,13 @@ var _default = {
     },
     goToPayments: function goToPayments() {
       uni.navigateTo({
-        url: '/pages/payment/payment-list'
+        url: '/pages/payment/payment-list',
+        fail: function fail() {
+          uni.showToast({
+            title: '即将上线',
+            icon: 'none'
+          });
+        }
       });
     },
     goToRepairs: function goToRepairs() {
@@ -544,63 +596,14 @@ var _default = {
         url: '/subpackages/repair/list'
       });
     },
-    goToService: function goToService(service) {
-      // 根据服务类型跳转到对应页面
-      switch (service.name) {
-        case '访客登记':
-          uni.navigateTo({
-            url: '/subpackages/visitor/visitor-register'
-          });
-          break;
-        case '快递代收':
-          uni.navigateTo({
-            url: '/subpackages/express/express-list'
-          });
-          break;
-        case '社区活动':
-          uni.navigateTo({
-            url: '/subpackages/community/activity-list/index'
-          });
-          break;
-        case '周边商家':
-          uni.navigateTo({
-            url: '/subpackages/business/business-list'
-          });
-          break;
-        case '家政服务':
-          uni.navigateTo({
-            url: '/subpackages/services/housekeeping'
-          });
-          break;
-        case '车辆管理':
-          uni.navigateTo({
-            url: '/subpackages/vehicle/vehicle-manage'
-          });
-          break;
-        case '安保打卡':
-          uni.navigateTo({
-            url: '/subpackages/home/security-checkin/security-checkin'
-          });
-          break;
-      }
-    },
     goToNoticeDetail: function goToNoticeDetail(notice) {
       uni.navigateTo({
-        url: "/subpackages/community/notice/notice-detail?id=".concat(notice.id)
+        url: "/subpackages/community/notice/notice?id=".concat(notice.id)
       });
     },
-    getNoticeTypeText: function getNoticeTypeText(type) {
-      var typeMap = {
-        payment: '缴费',
-        maintenance: '维修',
-        activity: '活动',
-        notice: '公告'
-      };
-      return typeMap[type] || '通知';
-    },
-    makePhoneCall: function makePhoneCall() {
-      uni.makePhoneCall({
-        phoneNumber: '400-123-4567'
+    goToActivityDetail: function goToActivityDetail(activity) {
+      uni.navigateTo({
+        url: "/subpackages/community/post-detail?id=".concat(activity.id)
       });
     },
     goToNotices: function goToNotices() {
@@ -613,9 +616,14 @@ var _default = {
         url: '/subpackages/convenience/services/index'
       });
     },
-    openChat: function openChat() {
+    goToCommunity: function goToCommunity() {
       uni.navigateTo({
-        url: '/pages/service/customer-service'
+        url: '/subpackages/community/activity-list/index'
+      });
+    },
+    goToPublishActivity: function goToPublishActivity() {
+      uni.navigateTo({
+        url: '/subpackages/community/activity-list/apublish'
       });
     }
   }

@@ -41,7 +41,8 @@
         "notice/notice",
         "feedback/feedback",
         "activity-list/index",
-        "activity-list/apublish"
+        "activity-list/apublish",
+        "post-detail"
       ]
     },
     {
