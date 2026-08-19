@@ -12,7 +12,7 @@
               :class="currentTab === category.id ? 'active' : ''"
               @click="switchTab(category.id)">
           <text>{{ category.name }}</text>
-          <view class="badge" v-if="category.unreadCount > 0">{{ category.unreadCount }}</view>
+          <view class="badge" v-if="getTabCount(category.id) > 0">{{ getTabCount(category.id) }}</view>
         </view>
       </view>
 
@@ -28,7 +28,7 @@
 
           <view class="notice-content">
             <text class="notice-title">{{ notice.title }}</text>
-            <text class="notice-summary">{{ notice.summary || notice.content }}</text>
+            <text class="notice-summary">{{ stripHtml(notice.summary || notice.content) }}</text>
           </view>
 
           <view class="notice-footer">
@@ -36,10 +36,6 @@
               <text class="publisher">
                 <u-icon name="account" size="14" color="#999"></u-icon>
                 {{ notice.publisherName }}
-              </text>
-              <text class="view-count">
-                <u-icon name="eye" size="14" color="#999"></u-icon>
-                {{ notice.viewCount || 0 }}
               </text>
             </view>
             <view class="unread-dot" v-if="!notice.isRead"></view>
@@ -58,7 +54,12 @@
       </view>
     </view>
 
-    <u-modal v-model="showDetailModal" :title="selectedNotice ? selectedNotice.title : ''" :show-cancel-button="false" confirm-text="知道了" width="90%">
+    <view class="detail-popup" v-if="showDetailModal">
+      <view class="detail-mask" @click="closeDetail"></view>
+      <view class="detail-panel">
+        <view class="detail-close" @click="closeDetail">
+          <u-icon name="close" size="16" color="#666"></u-icon>
+        </view>
       <scroll-view class="notice-detail" scroll-y v-if="selectedNotice">
         <view class="detail-header">
           <view class="detail-type" :class="selectedNotice.type">
@@ -68,8 +69,10 @@
           <text class="detail-time">{{ selectedNotice.publishTime }}</text>
         </view>
 
+        <view class="detail-title">{{ selectedNotice.title }}</view>
+
         <view class="detail-content">
-          <text class="detail-text">{{ selectedNotice.content }}</text>
+          <rich-text class="detail-rich" :nodes="formatRichText(selectedNotice.content)"></rich-text>
         </view>
 
         <view class="detail-images" v-if="selectedNotice.images && selectedNotice.images.length > 0">
@@ -78,10 +81,10 @@
 
         <view class="detail-footer">
           <text class="detail-publisher">发布人：{{ selectedNotice.publisherName }}</text>
-          <text class="detail-views">阅读：{{ selectedNotice.viewCount || 0 }}次</text>
         </view>
       </scroll-view>
-    </u-modal>
+    </view>
+    </view>
   </view>
 </template>
 
@@ -102,7 +105,7 @@ export default {
       let filtered = this.notices
 
       if (this.currentTab !== 'all') {
-        filtered = filtered.filter(notice => notice.categoryId === this.currentTab)
+        filtered = filtered.filter(notice => String(notice.categoryId) === String(this.currentTab))
       }
 
       filtered.sort((a, b) => {
@@ -121,6 +124,17 @@ export default {
     this.loadNotices()
   },
   methods: {
+    formatRichText(html) {
+      if (!html) return ''
+      return String(html)
+        .replace(/<img/gi, '<img style="max-width:100%;height:auto;display:block;"')
+        .replace(/<video/gi, '<video style="max-width:100%;"')
+    },
+
+    stripHtml(html) {
+      if (!html) return ''
+      return String(html).replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ')
+    },
     // 加载公告分类
     async loadCategories() {
       try {
@@ -143,6 +157,10 @@ export default {
       }
     },
 
+    closeDetail() {
+      this.showDetailModal = false
+    },
+
     // 切换标签页
     switchTab(tab) {
       this.currentTab = tab
@@ -153,7 +171,7 @@ export default {
       if (tab === 'all') {
         return this.notices.filter(n => !n.isRead).length
       }
-      return this.notices.filter(n => n.categoryId === tab && !n.isRead).length
+      return this.notices.filter(n => String(n.categoryId) === String(tab) && !n.isRead).length
     },
 
     // 获取优先级图标
@@ -161,7 +179,7 @@ export default {
       const icons = {
         0: 'info-circle', // 普通
         1: 'error-circle', // 重要
-        2: 'alert-circle'  // 紧急
+        2: 'warning'  // 紧急
       }
       return icons[priority] || 'info-circle'
     },
@@ -207,9 +225,6 @@ export default {
           console.error('标记已读失败:', error)
         }
       }
-
-      // 增加浏览次数
-      notice.viewCount = (notice.viewCount || 0) + 1
 
       this.selectedNotice = notice
       this.showDetailModal = true
@@ -379,7 +394,7 @@ export default {
             display: flex;
             gap: 20rpx;
 
-            .publisher, .view-count {
+            .publisher {
               display: flex;
               align-items: center;
               font-size: 22rpx;
@@ -449,9 +464,53 @@ export default {
     }
   }
 
+  .detail-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10075;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .detail-mask {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .detail-panel {
+      position: relative;
+      width: 92%;
+      background: #fff;
+      border-radius: 16rpx;
+      overflow: hidden;
+
+      .detail-close {
+        position: absolute;
+        top: 20rpx;
+        right: 20rpx;
+        z-index: 10;
+        width: 52rpx;
+        height: 52rpx;
+        border-radius: 50%;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
+
   .notice-detail {
-    max-height: 60vh;
-    padding: 20rpx;
+    max-height: 82vh;
+    box-sizing: border-box;
+    padding: 30rpx;
 
     .detail-header {
       display: flex;
@@ -492,14 +551,21 @@ export default {
       }
     }
 
+    .detail-title {
+      font-size: 32rpx;
+      font-weight: 600;
+      color: #333;
+      line-height: 1.5;
+      margin-bottom: 20rpx;
+      padding-right: 60rpx;
+    }
     .detail-content {
       margin-bottom: 20rpx;
 
-      .detail-text {
+      .detail-rich {
         font-size: 26rpx;
         color: #333;
         line-height: 1.8;
-        white-space: pre-line;
       }
     }
 
@@ -524,7 +590,7 @@ export default {
       justify-content: space-between;
       align-items: center;
 
-      .detail-publisher, .detail-views {
+      .detail-publisher {
         font-size: 22rpx;
         color: #999;
       }

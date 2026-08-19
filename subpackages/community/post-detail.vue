@@ -34,7 +34,7 @@
         <view class="image-grid" v-if="post.mediaList[0].type === 1">
           <view
             class="image-item"
-            :class="getImageGridClass(post.mediaList.length)"
+            :class="imageGridClass"
             v-for="(media, index) in post.mediaList.slice(0, 9)"
             :key="media.id"
             @click="previewImage(index)"
@@ -86,6 +86,15 @@ export default {
       post: null,
       loading: false,
       error: null
+    }
+  },
+  computed: {
+    imageGridClass() {
+      const count = (this.post && this.post.mediaList) ? this.post.mediaList.length : 0
+      if (count === 1) return 'grid-single'
+      if (count === 2) return 'grid-double'
+      if (count <= 4) return 'grid-four'
+      return 'grid-nine'
     }
   },
   onLoad(options) {
@@ -152,13 +161,6 @@ export default {
         2: '已拒绝'
       }
       return statusMap[status] || '已通过'
-    },
-
-    getImageGridClass(count) {
-      if (count === 1) return 'grid-single'
-      if (count === 2) return 'grid-double'
-      if (count <= 4) return 'grid-four'
-      return 'grid-nine'
     },
 
     formatTime(time) {

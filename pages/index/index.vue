@@ -41,8 +41,31 @@
       </view>
     </view>
 
+    <!-- 签到与积分 -->
+    <view class="points-card" v-if="isLoggedIn">
+      <view class="points-main">
+        <view class="points-icon">
+          <u-icon name="calendar" size="22" color="#fff"></u-icon>
+        </view>
+        <view class="points-info">
+          <text class="points-title">{{ signStatus.todaySigned ? '今日已签到' : '今日待签到' }}</text>
+          <text class="points-desc">
+            本月{{ signStatus.monthSignDays || 0 }}天 · 连续{{ signStatus.continuousSignDays || 0 }}天
+          </text>
+        </view>
+      </view>
+      <view class="points-right">
+        <view class="points-value">
+          <text class="points-number">{{ pointsInfo.totalPoints || 0 }}</text>
+          <text class="points-unit">积分</text>
+        </view>
+        <button class="sign-button" :class="{ signed: signStatus.todaySigned }" :disabled="signStatus.todaySigned || isSigning" @click="handleSign">
+          {{ signStatus.todaySigned ? '已签到' : '签到' }}
+        </button>
+      </view>
+    </view>
     <!-- 轮播图 -->
-    <view class="banner-section">
+    <view class="banner-section" v-if="banners.length > 0">
       <swiper
         class="banner-swiper"
         :autoplay="true"
@@ -75,69 +98,87 @@
         </view>
       </view>
       <view class="function-grid">
-        <view class="function-card payment" @click="goToPayments">
-          <view class="function-icon">
-            <view class="icon-bg payment-bg">
-              <u-icon name="coupon" size="24" color="#fff"></u-icon>
-            </view>
-          </view>
-          <text class="function-title">物业缴费</text>
-          <text class="function-subtitle">
-            {{ summary.paymentStatus.pending ? '本月待缴 ¥' + summary.paymentStatus.amount : '已缴清' }}
-          </text>
-          <view class="function-badge" v-if="summary.paymentStatus.pending">
-            <text>待缴费</text>
-          </view>
-        </view>
-
         <view class="function-card repair" @click="goToRepairs">
           <view class="function-icon">
             <view class="icon-bg repair-bg">
-              <u-icon name="pushpin" size="24" color="#fff"></u-icon>
+              <u-icon name="pushpin" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">报修服务</text>
-          <text class="function-subtitle">{{ summary.repairStats.pending + summary.repairStats.processing }}个处理中</text>
-          <view class="function-badge" v-if="summary.repairStats.pending > 0">
-            <text>待处理</text>
-          </view>
+          <text class="function-title">报修</text>
+          <text class="function-subtitle">{{ summary.repairStats.pending + summary.repairStats.processing }}个</text>
         </view>
 
         <view class="function-card notice" @click="goToNotices">
           <view class="function-icon">
             <view class="icon-bg notice-bg">
-              <u-icon name="bell" size="24" color="#fff"></u-icon>
+              <u-icon name="bell" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">公告通知</text>
-          <text class="function-subtitle">{{ summary.unreadNoticeCount }}条未读</text>
-          <view class="function-badge" v-if="summary.unreadNoticeCount > 0">
-            <text>新消息</text>
-          </view>
+          <text class="function-title">公告</text>
+          <text class="function-subtitle">{{ summary.unreadNoticeCount }}未读</text>
         </view>
 
         <view class="function-card community" @click="goToCommunity">
           <view class="function-icon">
             <view class="icon-bg community-bg">
-              <u-icon name="home" size="24" color="#fff"></u-icon>
+              <u-icon name="home" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">社区动态</text>
-          <text class="function-subtitle">邻里新鲜事</text>
+          <text class="function-title">动态</text>
+          <text class="function-subtitle">{{ activities.length }}条</text>
         </view>
 
         <view class="function-card convenience" @click="goToConvenience">
           <view class="function-icon">
             <view class="icon-bg convenience-bg">
-              <u-icon name="grid" size="24" color="#fff"></u-icon>
+              <u-icon name="grid" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">周边服务</text>
-          <text class="function-subtitle">6项便民服务</text>
+          <text class="function-title">便民</text>
+          <text class="function-subtitle">服务</text>
+        </view>
+
+        <view class="function-card task" @click="goToTasks">
+          <view class="function-icon">
+            <view class="icon-bg task-bg">
+              <u-icon name="list" size="22" color="#fff"></u-icon>
+            </view>
+          </view>
+          <text class="function-title">任务</text>
+          <text class="function-subtitle">互助</text>
+        </view>
+
+        <view class="function-card mall" @click="goToPointsMall">
+          <view class="function-icon">
+            <view class="icon-bg mall-bg">
+              <u-icon name="shopping-cart" size="22" color="#fff"></u-icon>
+            </view>
+          </view>
+          <text class="function-title">积分商城</text>
+          <text class="function-subtitle">兑换</text>
+        </view>
+
+        <view class="function-card wallet" @click="goToWallet">
+          <view class="function-icon">
+            <view class="icon-bg wallet-bg">
+              <u-icon name="red-packet" size="22" color="#fff"></u-icon>
+            </view>
+          </view>
+          <text class="function-title">钱包</text>
+          <text class="function-subtitle">余额</text>
+        </view>
+
+        <view class="function-card feedback" @click="goToFeedback">
+          <view class="function-icon">
+            <view class="icon-bg feedback-bg">
+              <u-icon name="edit-pen" size="22" color="#fff"></u-icon>
+            </view>
+          </view>
+          <text class="function-title">反馈</text>
+          <text class="function-subtitle">意见</text>
         </view>
       </view>
     </view>
-
     <!-- 社区公告预览 -->
     <view class="notice-preview-section" v-if="notices.length > 0">
       <view class="section-header">
@@ -149,7 +190,7 @@
       </view>
       <view class="notice-preview-list">
         <view class="notice-preview-item" v-for="notice in notices" :key="notice.id" @click="goToNoticeDetail(notice)">
-          <view class="notice-dot" :class="{ unread: !notice.read }"></view>
+          <view class="notice-dot" :class="{ unread: !notice.isRead }"></view>
           <view class="notice-preview-content">
             <text class="notice-preview-title">{{ notice.title }}</text>
             <text class="notice-preview-time">{{ notice.publishTime || notice.createTime }}</text>
@@ -226,6 +267,7 @@
 
 <script>
 import {articleCarousel, homeSummary, getHomeNotices, getHomeActivities} from "@/api/list/home";
+import {sign as signApi, signStatus as getSignStatusApi, signInfo as getSignInfoApi} from "@/api/list/login";
 export default {
   data() {
     return {
@@ -242,6 +284,10 @@ export default {
       banners: [],
       notices: [],
       activities: [],
+      isLoggedIn: false,
+      signStatus: {},
+      pointsInfo: {},
+      isSigning: false,
       isLoading: false
     }
   },
@@ -274,9 +320,11 @@ export default {
     },
 
     refreshHomeData(callback) {
+      this.isLoggedIn = !!uni.getStorageSync('token')
       this.isLoading = true
       Promise.all([
         this.loadSummary(),
+        this.loadPointsCard(),
         this.initBannerImages(),
         this.loadNotices(),
         this.loadActivities()
@@ -337,6 +385,49 @@ export default {
       })
     },
 
+    loadPointsCard() {
+      if (!this.isLoggedIn) {
+        this.signStatus = {}
+        this.pointsInfo = {}
+        return Promise.resolve()
+      }
+      return Promise.all([
+        this.loadSignStatus(),
+        this.loadPointsInfo()
+      ]).catch(err => {
+        console.error('加载签到积分失败', err)
+      })
+    },
+
+    loadSignStatus() {
+      return getSignStatusApi().then(res => {
+        this.signStatus = res || {}
+      }).catch(err => {
+        console.error('加载签到状态失败', err)
+      })
+    },
+
+    loadPointsInfo() {
+      return getSignInfoApi().then(res => {
+        this.pointsInfo = res || {}
+      }).catch(err => {
+        console.error('加载积分失败', err)
+      })
+    },
+
+    handleSign() {
+      if (this.signStatus.todaySigned || this.isSigning) return
+      this.isSigning = true
+      signApi().then(() => {
+        return Promise.all([this.loadSignStatus(), this.loadPointsInfo()])
+      }).then(() => {
+        uni.showToast({ title: '签到成功', icon: 'success' })
+      }).catch(err => {
+        console.error('签到失败', err)
+      }).finally(() => {
+        this.isSigning = false
+      })
+    },
     initBannerImages() {
       return articleCarousel().then(response => {
         this.banners = response || []
@@ -393,7 +484,7 @@ export default {
 
     goToNoticeDetail(notice) {
       uni.navigateTo({
-        url: `/subpackages/community/notice/notice?id=${notice.id}`
+        url: `/subpackages/community/notice/detail?id=${notice.id}`
       })
     },
 
@@ -413,6 +504,21 @@ export default {
       uni.navigateTo({ url: '/subpackages/convenience/services/index' })
     },
 
+    goToTasks() {
+      uni.navigateTo({ url: '/subpackages/tasks/task-list/task-list' })
+    },
+
+    goToPointsMall() {
+      uni.navigateTo({ url: '/subpackages/wallet/points-mall/points-mall' })
+    },
+
+    goToWallet() {
+      uni.navigateTo({ url: '/subpackages/wallet/wallet/wallet' })
+    },
+
+    goToFeedback() {
+      uni.navigateTo({ url: '/subpackages/community/feedback/feedback' })
+    },
     goToCommunity() {
       uni.navigateTo({
         url: '/subpackages/community/activity-list/index'
@@ -609,6 +715,106 @@ export default {
     }
   }
 
+  .points-card {
+    margin: 0 35rpx 20rpx;
+    padding: 24rpx;
+    background: #ffffff;
+    border-radius: 24rpx;
+    box-shadow: 0 4rpx 20rpx rgba(59, 85, 152, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .points-main {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+
+      .points-icon {
+        width: 68rpx;
+        height: 68rpx;
+        border-radius: 20rpx;
+        background: linear-gradient(135deg, #ff8f3f, #f56342);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .points-info {
+        margin-left: 18rpx;
+        min-width: 0;
+
+        .points-title {
+          display: block;
+          font-size: 30rpx;
+          font-weight: 600;
+          color: #263243;
+        }
+
+        .points-desc {
+          display: block;
+          margin-top: 6rpx;
+          font-size: 22rpx;
+          color: #7b8494;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+    }
+
+    .points-right {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+
+      .points-value {
+        display: flex;
+        align-items: baseline;
+        margin-right: 18rpx;
+
+        .points-number {
+          font-size: 36rpx;
+          line-height: 1;
+          font-weight: 700;
+          color: #f08729;
+        }
+
+        .points-unit {
+          margin-left: 6rpx;
+          font-size: 22rpx;
+          color: #7b8494;
+        }
+      }
+
+      .sign-button {
+        margin: 0;
+        padding: 0;
+        width: 124rpx;
+        height: 56rpx;
+        line-height: 56rpx;
+        border-radius: 28rpx;
+        background: #3b5598;
+        color: #ffffff;
+        font-size: 24rpx;
+        font-weight: 500;
+
+        &::after {
+          border: none;
+        }
+
+        &.signed {
+          background: #edf1f7;
+          color: #8a94a6;
+        }
+
+        &:active {
+          transform: scale(0.96);
+        }
+      }
+    }
+  }
   .banner-section {
     margin: 0 35rpx 30rpx;
 
@@ -675,113 +881,118 @@ export default {
   }
 
   .core-functions-section {
-    margin: 0 35rpx 40rpx;
+    margin: 0 35rpx 30rpx;
+
     .section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 25rpx;
+      margin-bottom: 18rpx;
 
       .section-title {
         font-size: 32rpx;
         font-weight: 600;
         color: #333;
       }
-
-      .more-text {
-        font-size: 26rpx;
-        color: #3b5598;
-      }
     }
 
     .function-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20rpx;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16rpx;
+      padding: 22rpx 16rpx;
+      background: #ffffff;
+      border-radius: 24rpx;
+      box-shadow: 0 4rpx 20rpx rgba(59, 85, 152, 0.08);
 
       .function-card {
-        border-radius: 25rpx;
-        padding: 25rpx;
-        position: relative;
-        box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.06);
-        transition: all 0.3s ease;
-        background: linear-gradient(50deg, #edebf5 0%, #ffffff 50%, #f4f0ff 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 0;
+        padding: 12rpx 4rpx;
+        border-radius: 16rpx;
+        background: #f6f8fb;
 
         .function-icon {
-          width: 80rpx;
-          height: 80rpx;
-          margin-bottom: 20rpx;
+          width: 68rpx;
+          height: 68rpx;
+          display: flex;
+          align-items: center;
+          justify-content: center;
 
           .icon-bg {
-            width: 80rpx;
-            height: 80rpx;
-            border-radius: 20rpx;
+            width: 62rpx;
+            height: 62rpx;
+            border-radius: 18rpx;
             display: flex;
             align-items: center;
             justify-content: center;
 
-            &.payment-bg {
-              background: linear-gradient(135deg, rgba(59, 85, 152, 0.3), rgba(90, 123, 205, 0.6));
-            }
-
             &.repair-bg {
-              background: linear-gradient(135deg, rgba(255, 107, 53, 0.3), rgba(255, 138, 101, 0.6));
+              background: linear-gradient(135deg, #ff8f3f, #f56342);
             }
 
             &.notice-bg {
-              background: linear-gradient(135deg, rgba(7, 193, 96, 0.3), rgba(76, 175, 80, 0.6));
+              background: linear-gradient(135deg, #27b567, #109958);
             }
 
             &.community-bg {
-              background: linear-gradient(135deg, rgba(7, 193, 96, 0.3), rgba(76, 175, 80, 0.6));
+              background: linear-gradient(135deg, #2ba7c9, #168aaf);
             }
 
             &.convenience-bg {
-              background: linear-gradient(135deg, rgba(156, 39, 176, 0.3), rgba(186, 104, 200, 0.6));
+              background: linear-gradient(135deg, #8d63d8, #7548c4);
+            }
+
+            &.task-bg {
+              background: linear-gradient(135deg, #5b7bd5, #3b5598);
+            }
+
+            &.mall-bg {
+              background: linear-gradient(135deg, #e8574b, #c9382e);
+            }
+
+            &.wallet-bg {
+              background: linear-gradient(135deg, #f0a54c, #dd802a);
+            }
+
+            &.feedback-bg {
+              background: linear-gradient(135deg, #6d7d95, #53617a);
             }
           }
         }
 
         .function-title {
-          display: block;
-          font-size: 28rpx;
+          max-width: 100%;
+          margin-top: 10rpx;
+          font-size: 23rpx;
+          line-height: 1.2;
           font-weight: 600;
           color: #333;
-          margin-bottom: 5rpx;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .function-subtitle {
-          display: block;
-          font-size: 24rpx;
-          color: #999;
-        }
-
-        .function-badge {
-          background: #fff3e0;
-          border-radius: 12rpx;
-          position: absolute;
-          top: 30rpx;
-          right: 30rpx;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 8rpx 16rpx;
-
-          text {
-            font-size: 20rpx;
-            color: #ff6b35;
-            font-weight: 500;
-          }
+          max-width: 100%;
+          margin-top: 4rpx;
+          font-size: 20rpx;
+          line-height: 1.2;
+          color: #8a94a6;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         &:active {
-          transform: translateY(2rpx) scale(0.98);
-          box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.1);
+          transform: scale(0.96);
+          background: #eef3fa;
         }
       }
     }
   }
-
   .notice-preview-section {
     padding: 0 35rpx 35rpx;
 

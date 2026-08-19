@@ -18,6 +18,13 @@ export function categoriesList(params) {
     return sendRequest(json)
 }
 
+export function noticeDetail(id) {
+    const json = {
+        url: `/app/announcement/${id}`,
+        method: 'get'
+    }
+    return sendRequest(json)
+}
 export function categoriesRead(id) {
     const json = {
         url: `/app/announcement/${id}/read`,

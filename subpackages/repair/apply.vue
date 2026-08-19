@@ -245,9 +245,10 @@ export default {
 
           for (let filePath of res.tempFilePaths) {
             try {
-              const uploadRes = await sendUpload('/app/upload', filePath)
-              if (uploadRes && uploadRes.code === 200) {
-                this.formData.imageList.push(uploadRes.result)
+              const uploadRes = await sendUpload('/app/common/storage/upload', filePath)
+              const remoteUrl = uploadRes && (uploadRes.url || (uploadRes.result && (uploadRes.result.url || uploadRes.result)))
+              if (remoteUrl) {
+                this.formData.imageList.push(remoteUrl)
               }
             } catch (error) {
               console.error('上传失败:', error)

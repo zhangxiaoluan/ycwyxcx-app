@@ -165,7 +165,7 @@ export default {
     onTaskTypeChange(e) {
       let index = e.detail.value
       this.formData.taskType = index
-      this.formData.taskTypeName = this.taskTypes[index]?.label || e.detail.value
+      this.formData.taskTypeName = (this.taskTypes[index] && this.taskTypes[index].label) || e.detail.value
     },
 
     // 获取最小可选日期（今天）

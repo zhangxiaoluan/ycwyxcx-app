@@ -33,7 +33,8 @@ export const sendRequest = (target, config) => {
             method: method,
 			header: {
                 // #ifdef MP-WEIXIN
-                Cookie: `satoken=${token}`
+                Cookie: `satoken=${token}`,
+                satoken: token
                 // #endif
 			},
             ...config
@@ -127,7 +128,8 @@ export const sendUpload = async (url, filePath, file) => {
             name: 'file',
             header: {
                 // #ifdef MP-WEIXIN
-                Cookie: `satoken=${token}`
+                Cookie: `satoken=${token}`,
+                satoken: token
                 // #endif
             },
             success: res => {

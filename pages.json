@@ -136,6 +136,12 @@
 					}
 				},
 				{
+						"path": "notice/detail",
+						"style": {
+							"navigationBarTitleText": "公告详情"
+						}
+					},
+				{
 					"path": "feedback/feedback",
 					"style": {
 						"navigationBarTitleText": "意见反馈"
