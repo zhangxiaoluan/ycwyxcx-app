@@ -171,9 +171,15 @@
 					}
 				},
 				{
+					"path": "agreement/agreement",
+					"style": {
+						"navigationBarTitleText": "用户服务协议"
+					}
+				},
+				{
 					"path": "privacy/privacy",
 					"style": {
-						"navigationBarTitleText": "隐私政策"
+						"navigationBarTitleText": "隐私设置"
 					}
 				}
 			]

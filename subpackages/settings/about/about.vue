@@ -80,7 +80,7 @@
         <view class="section-title">协议条款</view>
         <view class="agreement-list">
           <view class="agreement-item" @click="viewAgreement('user')">
-            <text class="agreement-name">用户协议</text>
+            <text class="agreement-name">用户服务协议</text>
             <u-icon name="arrow-right" size="14" color="#ccc"></u-icon>
           </view>
 
@@ -177,26 +177,10 @@ export default {
     },
 
     viewAgreement(type) {
-      const titles = {
-        user: '用户协议',
-        privacy: '隐私政策',
-        service: '服务条款'
-      }
-
-      const contents = {
-        user: '欢迎使用智慧物业APP。本协议是您与智慧物业科技有限公司之间的法律协议...',
-        privacy: '智慧物业科技有限公司重视您的隐私保护。本隐私政策说明了我们如何收集、使用、存储和保护您的个人信息...',
-        service: '使用智慧物业APP服务需要遵守以下条款和条件...'
-      }
-
-      uni.showModal({
-        title: titles[type],
-        content: contents[type],
-        showCancel: false,
-        confirmText: '知道了'
+      uni.navigateTo({
+        url: `/subpackages/settings/agreement/agreement?type=${type === 'privacy' ? 'privacy' : 'user'}`
       })
     },
-
     openSocial(platform) {
       if (platform === 'wechat') {
         uni.showModal({

@@ -39,7 +39,7 @@
           </button>
         </view>
 
-        <!-- 用户协议 -->
+        <!-- 用户服务协议与隐私授权 -->
         <view class="agreement">
           <view class="agreement-item">
             <u-checkbox-group v-model="agreedToTerms" @change="handleTermsChange">
@@ -52,11 +52,12 @@
             </u-checkbox-group>
             <text class="agreement-text">
               我已阅读并同意
-              <text class="link" @click="showUserAgreement">《用户协议》</text>
+              <text class="link" @click="openUserAgreement">《用户服务协议》</text>
               和
-              <text class="link" @click="showPrivacyPolicy">《隐私政策》</text>
+              <text class="link" @click="openPrivacyPolicy">《隐私政策》</text>
             </text>
-          </view>
+          </view>          <text class="agreement-note">同意后才会发起手机号授权；位置、相机、相册权限将在使用对应功能时另行请求，可随时在微信设置中撤回。</text>
+
         </view>
       </view>
     </view>
@@ -73,7 +74,7 @@ export default {
   name: 'Login',
   data() {
     return {
-      // 用户协议
+      // 用户服务协议与隐私授权
       agreedToTerms: [],
       isLoading: false,
       userForm: uni.getStorageSync('wyUserInfo') || {
@@ -122,10 +123,8 @@ export default {
 
       // 是否阅读协议
       if (this.agreedToTerms.length === 0) {
-        return uni.showToast({title: '请先同意用户协议', icon: 'none'})
+        return uni.showToast({title: '请先阅读并同意用户服务协议和隐私政策', icon: 'none'})
       }
-
-      console.log(this.userForm)
 
       // 用户已经授权了直接登录
       if (this.userForm.cellphone && this.userForm.openid) {
@@ -186,25 +185,17 @@ export default {
       this.agreedToTerms = value
     },
 
-    // 显示用户协议
-    showUserAgreement() {
-      uni.showModal({
-        title: '用户协议',
-        content: '这里是用户协议的内容...',
-        showCancel: false
+    openUserAgreement() {
+      uni.navigateTo({
+        url: '/subpackages/settings/agreement/agreement?type=user'
       })
     },
 
-    // 显示隐私政策
-    showPrivacyPolicy() {
-      uni.showModal({
-        title: '隐私政策',
-        content: '这里是隐私政策的内容...',
-        showCancel: false
+    openPrivacyPolicy() {
+      uni.navigateTo({
+        url: '/subpackages/settings/agreement/agreement?type=privacy'
       })
     },
-
-
     // 跳转到首页
     redirectToHome() {
       uni.switchTab({url: '/pages/index/index'})
@@ -389,8 +380,8 @@ export default {
       /* 用户协议 */
       .agreement {
         display: flex;
-        align-items: center;
-        justify-content: space-evenly;
+        flex-direction: column;
+        align-items: stretch;
 
         .agreement-item {
           display: flex;
@@ -410,7 +401,15 @@ export default {
           color: #3b5598;
           margin: 0 4rpx;
           touch-action: manipulation;
+        }        .agreement-note {
+          display: block;
+          width: 100%;
+          margin-top: 10rpx;
+          font-size: 21rpx;
+          line-height: 1.5;
+          color: #8a94a6;
         }
+
       }
     }
   }

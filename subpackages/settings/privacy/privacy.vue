@@ -178,7 +178,7 @@
         <view class="policy-content">
           <text class="policy-title">《智慧物业隐私政策》</text>
           <text class="policy-summary">
-            智慧物业高度重视用户隐私保护。本政策说明了我们如何收集、使用、存储和保护您的个人信息。使用我们的服务即表示您同意本政策的条款。
+            智慧物业高度重视用户隐私保护。本政策说明了我们如何收集、使用、存储和保护您的个人信息。请在使用涉及个人信息的功能前阅读并同意本政策；相关授权由您主动触发，可随时管理或撤回。
           </text>
 
           <view class="policy-links">
@@ -193,7 +193,7 @@
             </view>
 
             <view class="policy-link" @click="viewPolicy('cookies')">
-              <text>Cookie政策</text>
+              <text>授权与撤回说明</text>
               <u-icon name="arrow-right" size="14" color="#3b5598"></u-icon>
             </view>
           </view>
@@ -369,26 +369,10 @@ export default {
     },
 
     viewPolicy(type) {
-      const titles = {
-        full: '完整隐私政策',
-        data: '数据使用说明',
-        cookies: 'Cookie政策'
-      }
-
-      const contents = {
-        full: '智慧物业科技有限公司（以下简称"我们"）深知个人信息对您的重要性，并会尽全力保护您的个人信息安全可靠...',
-        data: '我们收集您的个人信息主要是为了向您提供更优质的服务体验。收集的信息类型包括...',
-        cookies: '我们使用Cookie和类似技术来改善您的使用体验。Cookie是存储在您设备上的小文件...'
-      }
-
-      uni.showModal({
-        title: titles[type],
-        content: contents[type],
-        showCancel: false,
-        confirmText: '知道了'
+      uni.navigateTo({
+        url: '/subpackages/settings/agreement/agreement?type=privacy'
       })
     },
-
     exportData() {
       uni.showModal({
         title: '导出数据',
