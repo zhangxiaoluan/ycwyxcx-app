@@ -131,7 +131,7 @@
               <text class="changelog-item-text">• 首次发布智慧物业APP</text>
               <text class="changelog-item-text">• 支持物业缴费、报修功能</text>
               <text class="changelog-item-text">• 社区互动和任务中心功能</text>
-              <text class="changelog-item-text">• 积分商城和电子钱包功能</text>
+              <text class="changelog-item-text">• 积分商城功能</text>
             </view>
           </view>
         </view>

@@ -23,14 +23,6 @@
 					<text class="stat-label">积分</text>
 				</view>
 
-				<view class="stat-item" @click="goToWallet">
-					<view class="stat-icon wallet">
-						<u-icon name="red-packet" size="30" color="#ec6a5d"></u-icon>
-					</view>
-					<text class="stat-value">¥{{ userInfo.balance || '0.00' }}</text>
-					<text class="stat-label">余额</text>
-				</view>
-
 				<view class="stat-item" @click="goToOrders">
 					<view class="stat-icon tasks">
 						<u-icon name="list" size="30" color="#3b5598"></u-icon>
@@ -56,13 +48,6 @@
 						</view>
 					</view>
 
-        <!-- 电子钱包 -->
-        <view class="service-card" @click="goToWallet">
-          <view class="service-icon wallet">
-            <u-icon name="red-packet" size="28" color="#ec6a5d"></u-icon>
-          </view>
-          <text class="service-title">电子钱包</text>
-        </view>
 
 				<!-- 家庭成员管理 -->
 				<view class="service-card" @click="goToFamilyMembers">
@@ -342,13 +327,6 @@
 				})
 			},
 
-			// 电子钱包
-			goToWallet() {
-				uni.navigateTo({
-					url: '/subpackages/wallet/wallet/wallet'
-				})
-			},
-
 			// 积分管理
 			goToPoints() {
 				uni.navigateTo({
@@ -473,10 +451,6 @@
 							background: rgba(255, 193, 7, 0.1);
 						}
 
-						&.wallet {
-							background: rgba(236, 106, 93, 0.1);
-						}
-
 						&.tasks {
 							background: rgba(59, 85, 152, 0.1);
 						}
@@ -555,11 +529,6 @@
 							background: rgba(255, 107, 53, 0.1);
 						}
 
-						&.wallet {
-							background: rgba(255, 107, 53, 0.1);
-							//background: rgba(7, 193, 96, 0.1);
-						}
-
 						&.shopping {
 							background: rgba(211, 60, 33, 0.15);
 						}
@@ -596,12 +565,6 @@
 						}
 					}
 
-					.wallet-balance {
-						font-size: 16rpx;
-						color: #07c160;
-						font-weight: 600;
-						margin-top: 2rpx;
-					}
 
 					.points-count {
 						font-size: 24rpx;

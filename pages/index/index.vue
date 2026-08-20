@@ -158,16 +158,6 @@
           <text class="function-subtitle">兑换</text>
         </view>
 
-        <view class="function-card wallet" @click="goToWallet">
-          <view class="function-icon">
-            <view class="icon-bg wallet-bg">
-              <u-icon name="red-packet" size="22" color="#fff"></u-icon>
-            </view>
-          </view>
-          <text class="function-title">钱包</text>
-          <text class="function-subtitle">余额</text>
-        </view>
-
         <view class="function-card feedback" @click="goToFeedback">
           <view class="function-icon">
             <view class="icon-bg feedback-bg">
@@ -510,10 +500,6 @@ export default {
 
     goToPointsMall() {
       uni.navigateTo({ url: '/subpackages/wallet/points-mall/points-mall' })
-    },
-
-    goToWallet() {
-      uni.navigateTo({ url: '/subpackages/wallet/wallet/wallet' })
     },
 
     goToFeedback() {
@@ -951,10 +937,6 @@ export default {
 
             &.mall-bg {
               background: linear-gradient(135deg, #e8574b, #c9382e);
-            }
-
-            &.wallet-bg {
-              background: linear-gradient(135deg, #f0a54c, #dd802a);
             }
 
             &.feedback-bg {

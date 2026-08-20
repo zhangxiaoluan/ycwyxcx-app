@@ -66,21 +66,9 @@
 		{
 			"root": "subpackages/wallet",
 			"pages": [{
-					"path": "wallet/wallet",
-					"style": {
-						"navigationBarTitleText": "电子钱包"
-					}
-				},
-				{
 					"path": "points/points",
 					"style": {
 						"navigationBarTitleText": "积分管理"
-					}
-				},
-				{
-					"path": "withdraw/withdraw",
-					"style": {
-						"navigationBarTitleText": "提现"
 					}
 				},
 				{
