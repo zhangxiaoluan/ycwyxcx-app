@@ -22,20 +22,20 @@
       <view class="input-section">
         <view class="other-login">
           <button
-              class="wechat-login-btn"
+              class="phone-login-btn"
               open-type="getPhoneNumber"
               @getphonenumber="HandlePhoneNumber"
               :disabled="isLoading"
               v-if="agreedToTerms.length !== 0 && !userForm.cellphone && !userForm.openid"
           >
-            <u-icon name="weixin-fill" size="36" color="#07c160" v-if="!isLoading"></u-icon>
-            <text class="wechat-text" v-if="!isLoading">微信一键登录</text>
-            <u-loading-icon size="36" color="#07c160" v-else></u-loading-icon>
+            <u-icon name="phone" size="34" color="#3b5598" v-if="!isLoading"></u-icon>
+            <text class="phone-text" v-if="!isLoading">手机号快捷登录</text>
+            <u-loading-icon size="34" color="#3b5598" v-else></u-loading-icon>
           </button>
 
-          <button v-else class="wechat-login-btn" @click="HandlePhoneNumber">
-            <u-icon name="weixin-fill" size="36" color="#07c160"></u-icon>
-            <text class="wechat-text">微信一键登录</text>
+          <button v-else class="phone-login-btn" @click="HandlePhoneNumber">
+            <u-icon name="phone" size="34" color="#3b5598"></u-icon>
+            <text class="phone-text">手机号快捷登录</text>
           </button>
         </view>
 
@@ -82,7 +82,7 @@ export default {
         nickName: null,
       },
       testCathH5: {
-        "nickName": "微信用户",
+        "nickName": "测试用户",
         "gender": 0,
         "language": "",
         "city": "",
@@ -93,7 +93,7 @@ export default {
         "openid": "oEctd16R4FFa6wLIjqOlnq1SA_xU",
         "cellphone": "18009501501",
         "id": "1990064316522438657",
-        "name": "微信用户",
+        "name": "测试用户",
         "email": null,
         "emailVerifiedAt": null,
         "deptId": null,
@@ -355,7 +355,7 @@ export default {
         margin-bottom: 40rpx;
 
 
-        ::v-deep .wechat-login-btn {
+        ::v-deep .phone-login-btn {
           width: 100%;
           height: 85rpx;
           background: #fff;
@@ -364,14 +364,14 @@ export default {
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #07c160;
+          color: #3b5598;
           font-size: 30rpx;
           font-weight: 500;
           transition: all 0.3s ease;
 
           &:active {
             background: #f8f9fa;
-            border-color: #07c160;
+            border-color: #3b5598;
             transform: translateY(2rpx);
           }
 
@@ -381,7 +381,7 @@ export default {
           }
         }
 
-        .wechat-text {
+        .phone-text {
           margin-left: 16rpx;
         }
       }
