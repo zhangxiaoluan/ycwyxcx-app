@@ -241,6 +241,15 @@
 					"navigationBarTitleText": "便民服务"
 				}
 			}]
+		},
+		{
+			"root": "subpackages/access",
+			"pages": [{
+				"path": "index",
+				"style": {
+					"navigationBarTitleText": "门禁开门"
+				}
+			}]
 		}
 	],
 	"preloadRule": {

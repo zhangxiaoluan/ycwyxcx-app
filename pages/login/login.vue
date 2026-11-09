@@ -26,16 +26,10 @@
               open-type="getPhoneNumber"
               @getphonenumber="HandlePhoneNumber"
               :disabled="isLoading"
-              v-if="agreedToTerms.length !== 0 && !userForm.cellphone && !userForm.openid"
           >
             <u-icon name="phone" size="34" color="#3b5598" v-if="!isLoading"></u-icon>
             <text class="phone-text" v-if="!isLoading">手机号快捷登录</text>
             <u-loading-icon size="34" color="#3b5598" v-else></u-loading-icon>
-          </button>
-
-          <button v-else class="phone-login-btn" @click="HandlePhoneNumber">
-            <u-icon name="phone" size="34" color="#3b5598"></u-icon>
-            <text class="phone-text">手机号快捷登录</text>
           </button>
         </view>
 
@@ -67,120 +61,74 @@
 </template>
 
 <script>
-import {decryptPhoneNumber, getUserDetail} from "./auth";
-import {Login} from "../../api/list/login";
+import {Login} from '../../api/list/login'
 
 export default {
   name: 'Login',
   data() {
     return {
-      // 用户服务协议与隐私授权
       agreedToTerms: [],
-      isLoading: false,
-      userForm: uni.getStorageSync('wyUserInfo') || {
-        openid: null,
-        cellphone: null,
-        nickName: null,
-      },
-      testCathH5: {
-        "nickName": "测试用户",
-        "gender": 0,
-        "language": "",
-        "city": "",
-        "province": "",
-        "country": "",
-        "avatarUrl": "https://thirdwx.qlogo.cn/mmopen/vi_32/POgEwh4mIHO4nibH0KlMECNjjGxQUq24ZEaGT4poC6icRiccVGKSyXwibcPq4BWmiaIGuG1icwxaQX6grC9VemZoJ8rg/132",
-        "session_key": "LxvA8kyhjwKImPNOhMqbkw==",
-        "openid": "oEctd16R4FFa6wLIjqOlnq1SA_xU",
-        "cellphone": "18009501501",
-        "id": "1990064316522438657",
-        "name": "测试用户",
-        "email": null,
-        "emailVerifiedAt": null,
-        "deptId": null,
-        "deptName": null,
-        "employeeNumber": null,
-        "qywUserid": null,
-        "loginName": "wx_oEctd16R",
-        "region": null,
-        "regionId": null,
-        "subCompany": null,
-        "avatar": "https://thirdwx.qlogo.cn/mmopen/vi_32/POgEwh4mIHO4nibH0KlMECNjjGxQUq24ZEaGT4poC6icRiccVGKSyXwibcPq4BWmiaIGuG1icwxaQX6grC9VemZoJ8rg/132",
-        "subCompanyId": null
-      }
+      isLoading: false
     }
   },
-  onLoad() {
-    // todo 自定义缓存
-    // #ifdef H5 | WEB
-    uni.setStorageSync('wyUserInfo', this.testCathH5);
-    // #endif
-  },
   methods: {
-    // 授权获取手机号
     HandlePhoneNumber(e) {
-      let detail = e.detail || {}
+      const detail = e.detail || {}
 
-      // 是否阅读协议
       if (this.agreedToTerms.length === 0) {
-        return uni.showToast({title: '请先阅读并同意用户服务协议和隐私政策', icon: 'none'})
+        uni.showToast({title: '请先阅读并同意用户服务协议和隐私政策', icon: 'none'})
+        return
       }
 
-      // 用户已经授权了直接登录
-      if (this.userForm.cellphone && this.userForm.openid) {
-        return this.toLogin()
+      if (!detail.code) {
+        uni.showToast({title: '未获取手机号授权，请重新点击登录', icon: 'none'})
+        return
       }
 
-      // 用户第一次没有授权先去授权在登录
-      let code = detail.code
-      if (code) {
-        this.getUserAuth(code)
-      }
-    },
-
-    // 获取用户信息
-    getUserAuth(code) {
-      let $that = this
       this.isLoading = true
-      try {
-        decryptPhoneNumber(code).then(res => {
-          let phoneNumber = res.phoneNumber
-          uni.login({
-            provider: 'weixin',
-            onlyAuthorize: true,
-            success: function (loginRes) {
-              getUserDetail(loginRes.code).then(res => {
-                let wyUserInfo = {...res, cellphone: phoneNumber}
-                uni.setStorageSync('wyUserInfo', wyUserInfo)
-                $that.userForm = wyUserInfo
-                $that.toLogin()
-              })
-            }
-          });
-        })
-      } catch (err) {
-        this.isLoading = false
-      }
+      uni.login({
+        provider: 'weixin',
+        onlyAuthorize: true,
+        success: loginRes => {
+          if (!loginRes.code) {
+            this.isLoading = false
+            uni.showToast({title: '获取微信登录凭证失败，请重试', icon: 'none'})
+            return
+          }
+          this.toLogin(loginRes.code, detail.code)
+        },
+        fail: () => {
+          this.isLoading = false
+          uni.showToast({title: '获取微信登录凭证失败，请重试', icon: 'none'})
+        }
+      })
     },
 
-    // 登录请求后台接口
-    toLogin() {
-      let $that = this
-      let query = { cellphone: this.userForm.cellphone, openid: this.userForm.openid }
-      Login(query).then(res => {
-        let token = res.token || ''
-        uni.setStorage({
-          key: 'token',
-          data: token,
-          success: function () {
-            $that.redirectToHome()
-            $that.isLoading = false
-          }
+    toLogin(code, phoneCode) {
+      Login({code, phoneCode}).then(res => {
+        const token = res.token || ''
+        if (!token) {
+          throw new Error('登录凭证获取失败')
+        }
+
+        uni.removeStorageSync('wyUserInfo')
+        uni.setStorageSync('token', token)
+        uni.setStorageSync('wyUserInfo', {
+          userId: res.userId,
+          loginName: res.loginName,
+          avatar: res.avatar
+        })
+        this.redirectToHome()
+        this.isLoading = false
+      }).catch(error => {
+        this.isLoading = false
+        uni.showToast({
+          title: (error && (error.message || error.errMsg)) || '登录失败，请稍后重试',
+          icon: 'none'
         })
       })
     },
 
-    // 处理用户协议选择
     handleTermsChange(value) {
       this.agreedToTerms = value
     },
@@ -196,7 +144,7 @@ export default {
         url: '/subpackages/settings/agreement/agreement?type=privacy'
       })
     },
-    // 跳转到首页
+
     redirectToHome() {
       uni.switchTab({url: '/pages/index/index'})
     }

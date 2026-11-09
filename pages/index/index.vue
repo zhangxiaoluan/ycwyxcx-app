@@ -98,6 +98,16 @@
         </view>
       </view>
       <view class="function-grid">
+        <view class="function-card access" @click="goToAccess">
+          <view class="function-icon">
+            <view class="icon-bg access-bg">
+              <u-icon name="lock-open" size="22" color="#fff"></u-icon>
+            </view>
+          </view>
+          <text class="function-title">开门</text>
+          <text class="function-subtitle">门禁</text>
+        </view>
+
         <view class="function-card repair" @click="goToRepairs">
           <view class="function-icon">
             <view class="icon-bg repair-bg">
@@ -136,6 +146,16 @@
           </view>
           <text class="function-title">便民</text>
           <text class="function-subtitle">服务</text>
+        </view>
+
+        <view class="function-card house" @click="goToHouseBindings">
+          <view class="function-icon">
+            <view class="icon-bg house-bg">
+              <u-icon name="home" size="22" color="#fff"></u-icon>
+            </view>
+          </view>
+          <text class="function-title">房屋</text>
+          <text class="function-subtitle">绑定</text>
         </view>
 
         <view class="function-card task" @click="goToTasks">
@@ -406,6 +426,10 @@ export default {
     },
 
     handleSign() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
       if (this.signStatus.todaySigned || this.isSigning) return
       this.isSigning = true
       signApi().then(() => {
@@ -449,12 +473,20 @@ export default {
 
     // 导航方法
     goToNotifications() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
       uni.navigateTo({
         url: '/subpackages/community/message/message'
       })
     },
 
     goToPayments() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
       uni.navigateTo({
         url: '/pages/payment/payment-list',
         fail: () => {
@@ -466,7 +498,21 @@ export default {
       })
     },
 
+    goToAccess() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
+      uni.navigateTo({
+        url: '/subpackages/access/index'
+      })
+    },
+
     goToRepairs() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
       uni.navigateTo({
         url: '/subpackages/repair/list'
       })
@@ -494,15 +540,35 @@ export default {
       uni.navigateTo({ url: '/subpackages/convenience/services/index' })
     },
 
+    goToHouseBindings() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
+      uni.navigateTo({ url: '/subpackages/user/house-binding/house-bindings' })
+    },
+
     goToTasks() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
       uni.navigateTo({ url: '/subpackages/tasks/task-list/task-list' })
     },
 
     goToPointsMall() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
       uni.navigateTo({ url: '/subpackages/wallet/points-mall/points-mall' })
     },
 
     goToFeedback() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
       uni.navigateTo({ url: '/subpackages/community/feedback/feedback' })
     },
     goToCommunity() {
@@ -511,7 +577,19 @@ export default {
       })
     },
 
+    // 未登录时引导登录（游客可先浏览首页、公告、动态等内容）
+    requireLogin() {
+      uni.showToast({ title: '该功能需要登录', icon: 'none' })
+      setTimeout(() => {
+        uni.navigateTo({ url: '/pages/login/login' })
+      }, 500)
+    },
+
     goToPublishActivity() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
       uni.navigateTo({
         url: '/subpackages/community/activity-list/apublish'
       })
@@ -915,6 +993,10 @@ export default {
             align-items: center;
             justify-content: center;
 
+            &.access-bg {
+              background: linear-gradient(135deg, #f5a623, #e8830c);
+            }
+
             &.repair-bg {
               background: linear-gradient(135deg, #ff8f3f, #f56342);
             }
@@ -929,6 +1011,10 @@ export default {
 
             &.convenience-bg {
               background: linear-gradient(135deg, #8d63d8, #7548c4);
+            }
+
+            &.house-bg {
+              background: linear-gradient(135deg, #23b48f, #109b7a);
             }
 
             &.task-bg {

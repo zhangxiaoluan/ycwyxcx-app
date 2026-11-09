@@ -70,14 +70,16 @@ export const sendRequest = (target, config) => {
                             uni.reLaunch({url: '/pages/login/login'})
                         }, 500)
                         break
+                    default:
+                        reject(data)
                 }
             },
             fail(err) {
                 uni.showToast({
-                    title: '请求数据异常',
+                    title: '网络请求失败，请检查网络后重试',
                     icon: 'none'
                 })
-                throw new Error(err.errMsg)
+                reject(err)
             }
         })
     })
@@ -112,8 +114,8 @@ export const wxSendRequest = (target, config) => {
                 resolve(data)
             },
             fail(err) {
-                uni.showToast({title: '请求数据异常', icon: 'none'})
-                throw new Error(err.errMsg)
+                uni.showToast({title: '网络请求失败，请检查网络后重试', icon: 'none'})
+                reject(err)
             }
         })
     })
@@ -200,7 +202,7 @@ export const txSendRequest = (target, config) => {
                 }
             },
             fail(err) {
-                uni.showToast({title: '请求数据异常', icon: 'none'})
+                uni.showToast({title: '网络请求失败，请检查网络后重试', icon: 'none'})
                 reject(err.errMsg)
             }
         })

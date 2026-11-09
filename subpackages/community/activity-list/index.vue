@@ -350,6 +350,13 @@ export default {
 
     // 跳转到发布页面
     goToPublish() {
+      if (!uni.getStorageSync('token')) {
+        uni.showToast({ title: '发布动态需要登录', icon: 'none' })
+        setTimeout(() => {
+          uni.navigateTo({ url: '/pages/login/login' })
+        }, 500)
+        return
+      }
       uni.navigateTo({
         url: '/subpackages/community/activity-list/apublish'
       })

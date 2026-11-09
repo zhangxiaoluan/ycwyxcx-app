@@ -364,6 +364,10 @@ export default {
           type: mediaItem.type === 'video' ? 'video' : 'image'
         })
 
+        if (Number(uploadResult && uploadResult.code) !== 200) {
+          throw new Error((uploadResult && uploadResult.message) || '上传失败，请重试')
+        }
+
         const remoteUrl = uploadResult && (uploadResult.url || uploadResult.result)
         if (remoteUrl) {
           mediaItem.url = remoteUrl
@@ -380,7 +384,7 @@ export default {
         mediaItem.uploading = false
 
         uni.showToast({
-          title: '上传失败，请重试',
+          title: error.message || '上传失败，请重试',
           icon: 'none'
         })
 
@@ -399,6 +403,10 @@ export default {
           type: 'image'
         })
 
+        if (Number(thumbnailResult && thumbnailResult.code) !== 200) {
+          throw new Error((thumbnailResult && thumbnailResult.message) || '视频上传失败')
+        }
+
         const thumbnailUrl = thumbnailResult && (thumbnailResult.url || thumbnailResult.result)
         if (thumbnailUrl) {
           mediaItem.thumbnail = thumbnailUrl
@@ -411,7 +419,7 @@ export default {
       } catch (error) {
         console.error('视频缩略图上传失败:', error)
         uni.showToast({
-          title: '视频上传失败',
+          title: error.message || '视频上传失败',
           icon: 'none'
         })
 

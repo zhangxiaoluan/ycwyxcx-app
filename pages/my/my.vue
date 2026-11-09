@@ -8,8 +8,8 @@
 					<image :src="userInfo.avatar || '/static/logo.png'" class="avatar" mode="scaleToFill"></image>
 				</view>
 				<view class="user-details">
-					<text class="username">{{ userInfo.name || '点击设置昵称' }}</text>
-					<text class="user-id">手机号: {{ userInfo.cellphone || '100001' }}</text>
+					<text class="username">{{ userInfo.name || (isLoggedIn ? '点击设置昵称' : '点击登录') }}</text>
+					<text class="user-id">{{ isLoggedIn ? '手机号: ' + (userInfo.cellphone || '未绑定') : '登录后可使用全部服务' }}</text>
 				</view>
 			</view>
 
@@ -190,6 +190,7 @@
 			return {
 				statusBarHeight: 0,
 				navBarHeight: 0,
+				isLoggedIn: false,
 				hasHouseBinding: false,
 				userInfo: uni.getStorageSync('wyUserInfo') || {
 					avatar: null,
@@ -216,11 +217,16 @@
 		},
 		onLoad() {},
 		onShow() {
+      this.isLoggedIn = !!uni.getStorageSync('token')
       this.initHandle()
     },
 		methods: {
       initHandle(){
         this.getStatusBarHeight()
+        if (!this.isLoggedIn) {
+          // 游客不调用需要登录的接口，避免强制跳转登录页
+          return
+        }
         this.getSignStatus()
         this.getUserMe()
         this.getSignInfo()
@@ -278,6 +284,10 @@
 
       // 用户签到
       handleSign(){
+        if (!this.isLoggedIn) {
+          this.goToLogin()
+          return
+        }
         if (!this.SignDara.todaySigned){
           sign().then(res=>{
             // 签到成功，更新数据
@@ -301,13 +311,29 @@
 
 			// 个人资料
 			goToProfile() {
+				if (!this.isLoggedIn) {
+					this.goToLogin()
+					return
+				}
 				uni.navigateTo({
 					url: '/subpackages/user/profile/profile'
 				})
 			},
 
+			// 未登录时引导登录
+			goToLogin() {
+				uni.showToast({ title: '请先登录', icon: 'none' })
+				setTimeout(() => {
+					uni.navigateTo({ url: '/pages/login/login' })
+				}, 500)
+			},
+
 			// 房屋信息绑定
 			goToHouseBinding() {
+			if (!this.isLoggedIn) {
+				this.goToLogin()
+				return
+			}
 				uni.navigateTo({
 					url: '/subpackages/user/house-binding/house-bindings'
 				})
@@ -315,6 +341,10 @@
 
 			// 家庭成员管理
 			goToFamilyMembers() {
+			if (!this.isLoggedIn) {
+				this.goToLogin()
+				return
+			}
 				uni.navigateTo({
 					url: '/subpackages/user/family-members/family-members'
 				})
@@ -322,6 +352,10 @@
 
 			// 实名认证
 			goToIdentityVerification() {
+			if (!this.isLoggedIn) {
+				this.goToLogin()
+				return
+			}
 				uni.navigateTo({
 					url: '/subpackages/user/identity-verification/identity-verification'
 				})
@@ -329,6 +363,10 @@
 
 			// 积分管理
 			goToPoints() {
+			if (!this.isLoggedIn) {
+				this.goToLogin()
+				return
+			}
 				uni.navigateTo({
 					url: '/subpackages/wallet/points/points'
 				})
@@ -336,6 +374,10 @@
 
       // 积分商城
       goToShopping() {
+      if (!this.isLoggedIn) {
+        this.goToLogin()
+        return
+      }
         uni.navigateTo({
           url: '/subpackages/wallet/points-mall/points-mall'
         })
@@ -343,6 +385,10 @@
 
       // 成为物业
       goToProperty(){
+      if (!this.isLoggedIn) {
+        this.goToLogin()
+        return
+      }
         uni.navigateTo({
           url: '/subpackages/user/property/index'
         })
@@ -350,6 +396,10 @@
 
 			// 我的任务
 			goToOrders() {
+			if (!this.isLoggedIn) {
+				this.goToLogin()
+				return
+			}
 				uni.navigateTo({
 					url: '/subpackages/tasks/task-list/task-list'
 				})
