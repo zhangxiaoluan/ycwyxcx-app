@@ -19,6 +19,15 @@ export function propertyRoles() {
     return sendRequest(json)
 }
 
+// 我的物业申请记录
+export function myPropertyApplications() {
+    const json = {
+        url: '/app/property/application/my-applications',
+        method: 'get'
+    }
+    return sendRequest(json)
+}
+
 
 // 根据经纬度进行地址逆解析
 export function geocoderLocation(params) {

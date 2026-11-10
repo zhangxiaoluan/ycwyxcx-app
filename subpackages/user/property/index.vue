@@ -1,12 +1,12 @@
 <template>
   <view class="property-application-page">
     <view class="content">
-      <view class="notice-section">
+      <view class="notice-section" :class="{ blocked: !!blockReason }">
         <view class="notice-icon">
-          <u-icon name="info-circle" size="18" color="#3b5598"></u-icon>
+          <u-icon name="info-circle" size="18" :color="blockReason ? '#e6a23c' : '#3b5598'"></u-icon>
         </view>
-        <view class="notice-text">
-          请认真填写以下信息，我们将尽快审核您的物业申请
+        <view class="notice-text" :class="{ blocked: !!blockReason }">
+          {{ blockReason || '请认真填写以下信息，我们将尽快审核您的物业申请' }}
         </view>
       </view>
 
@@ -65,7 +65,7 @@
         <button
           class="submit-btn"
           @click="submitApplication"
-          :disabled="submitting"
+          :disabled="submitting || !!blockReason"
         >
           <u-icon name="checkmark" size="16" color="#fff" v-if="!submitting"></u-icon>
           <u-loading-icon mode="circle" color="#fff" size="16" v-else></u-loading-icon>
@@ -77,7 +77,7 @@
 </template>
 
 <script>
-import {propertyApply, propertyRoles as getPropertyRoles} from "../../../api/list/user";
+import {propertyApply, propertyRoles as getPropertyRoles, myPropertyApplications} from "../../../api/list/user";
 
 export default {
   name: "property-application",
@@ -91,7 +91,9 @@ export default {
       },
       propertyRoles: [],
       submitting: false,
-      userInfo: {}
+      userInfo: {},
+      // 已存在待审核/已通过申请时的提示，非空表示禁止再次提交
+      blockReason: ''
     }
   },
   computed: {
@@ -135,8 +137,26 @@ export default {
   onLoad() {
     this.getUserInfo()
     this.getPropertyRoles()
+    this.loadExistingApplication()
   },
   methods: {
+
+    // 查询是否已有待审核或已通过的申请，避免重复发起
+    async loadExistingApplication() {
+      try {
+        const list = await myPropertyApplications()
+        const applications = Array.isArray(list) ? list : []
+        const pending = applications.find(item => Number(item.status) === 0)
+        const approved = applications.find(item => Number(item.status) === 1)
+        if (pending) {
+          this.blockReason = '您已有待审核的物业申请，请耐心等待审核结果'
+        } else if (approved) {
+          this.blockReason = '您已是物业人员，无需重复申请'
+        }
+      } catch (error) {
+        console.error('查询物业申请记录失败:', error)
+      }
+    },
 
     getUserInfo() {
       const userInfo = uni.getStorageSync('wyUserInfo')
@@ -151,16 +171,16 @@ export default {
     async getPropertyRoles() {
       try {
         const res = await getPropertyRoles()
-        this.propertyRoles = res || []
+        // 后端异常时 sendRequest 会把空 result 变成 {}，这里统一兜底为数组
+        this.propertyRoles = Array.isArray(res) ? res : []
+        if (this.propertyRoles.length === 0) {
+          uni.showToast({ title: '暂无可申请的物业角色，请稍后重试', icon: 'none' })
+        }
       } catch (error) {
         console.error('获取物业角色失败:', error)
-        // 如果API失败，使用默认角色数据
-        this.propertyRoles = [
-          { id: 1, name: '物业管理员', description: '负责小区物业管理和维护' },
-          { id: 2, name: '安保人员', description: '负责小区安全巡查和门禁管理' },
-          { id: 3, name: '维修工程师', description: '负责公共设施维修和保养' },
-          { id: 4, name: '绿化养护员', description: '负责小区绿化和环境卫生' }
-        ]
+        // 不再使用写死的默认角色，避免提交不存在的角色 ID
+        this.propertyRoles = []
+        uni.showToast({ title: '获取物业角色失败，请下拉重试', icon: 'none' })
       }
     },
 
@@ -200,6 +220,10 @@ export default {
     },
 
     async submitApplication() {
+      if (this.blockReason) {
+        uni.showToast({ title: this.blockReason, icon: 'none' })
+        return
+      }
       if (!this.validateForm()) {
         return
       }
@@ -265,6 +289,15 @@ export default {
     font-size: 26rpx;
     color: #3b5598;
     line-height: 1.6;
+  }
+
+  &.blocked {
+    background: linear-gradient(135deg, rgba(230, 162, 60, 0.14) 0%, rgba(230, 162, 60, 0.06) 100%);
+    border-color: rgba(230, 162, 60, 0.35);
+
+    .notice-text {
+      color: #b88230;
+    }
   }
 }
 
