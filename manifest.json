@@ -87,7 +87,8 @@
     "mp-weixin" : {
         "appid" : "wx8d760a578b35bf6f",
         "usingComponents" : true,
-        "lazyCodeLoading" : "requiredComponents",
+        /* 按需注入在新基础库下会导致分包页面引用主包 uni_modules 组件报
+           "Component is not found in path"（如 u-popup），先关闭保证稳定 */
         "setting" : {
             "urlCheck" : false,
             "es6" : true,

@@ -272,12 +272,18 @@ export default {
 
     chooseImage() {
       const maxCount = 4 - this.formData.images.length
+      if (maxCount <= 0) {
+        return
+      }
       uni.chooseImage({
         count: maxCount,
         sizeType: ['compressed'],
         sourceType: ['album', 'camera'],
         success: (res) => {
           this.formData.images.push(...res.tempFilePaths)
+        },
+        fail: (err) => {
+          console.error('选择图片失败:', err)
         }
       })
     },

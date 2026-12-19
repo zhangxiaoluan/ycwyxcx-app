@@ -260,6 +260,12 @@ export default {
       this.showMediaPicker = true
     },
 
+    // 媒体选择失败统一处理：必须关闭选择面板（否则透明遮罩会挡住页面，表现为"点不动"）
+    handleMediaFail(err, action) {
+      this.showMediaPicker = false
+      console.error((action || '选择媒体') + '失败:', err)
+    },
+
     // 选择图片
     chooseImage() {
       const remainingSlots = 9 - this.selectedMedia.filter(m => m.type === 'image').length
@@ -271,9 +277,7 @@ export default {
           this.showMediaPicker = false
           this.processImages(res.tempFilePaths)
         },
-        fail: (err) => {
-          console.error('选择图片失败:', err)
-        }
+        fail: (err) => this.handleMediaFail(err, '选择图片')
       })
     },
 
@@ -287,9 +291,7 @@ export default {
           this.showMediaPicker = false
           this.processImages(res.tempFilePaths)
         },
-        fail: (err) => {
-          console.error('拍照失败:', err)
-        }
+        fail: (err) => this.handleMediaFail(err, '拍照')
       })
     },
 
@@ -303,9 +305,7 @@ export default {
           this.showMediaPicker = false
           this.processVideo(res)
         },
-        fail: (err) => {
-          console.error('选择视频失败:', err)
-        }
+        fail: (err) => this.handleMediaFail(err, '选择视频')
       })
     },
 
@@ -319,9 +319,7 @@ export default {
           this.showMediaPicker = false
           this.processVideo(res)
         },
-        fail: (err) => {
-          console.error('录制视频失败:', err)
-        }
+        fail: (err) => this.handleMediaFail(err, '录制视频')
       })
     },
 

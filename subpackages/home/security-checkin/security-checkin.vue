@@ -291,8 +291,13 @@ export default {
 
     // 上传图片
     chooseImage() {
+      const remaining = 3 - this.formData.imageUrls.length
+      if (remaining <= 0) {
+        uni.showToast({ title: '最多上传 3 张照片', icon: 'none' })
+        return
+      }
       uni.chooseImage({
-        count: 3 - this.formData.imageUrls.length,
+        count: remaining,
         sizeType: ['compressed'],
         sourceType: ['camera', 'album'],
         success: (res) => {
@@ -301,6 +306,9 @@ export default {
             let url = res.url
             this.formData.imageUrls.push(url)
           })
+        },
+        fail: (err) => {
+          console.error('选择照片失败:', err)
         }
       })
     },
