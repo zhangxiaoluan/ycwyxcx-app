@@ -89,6 +89,38 @@
       </swiper>
     </view>
 
+    <!-- 进行中的问卷（有进行中问卷时自动展示，结束后自动消失） -->
+    <view class="survey-section" v-if="surveys.length > 0">
+      <view class="section-header">
+        <view class="section-title-wrap">
+          <u-icon name="edit-pen" size="18" color="#3b5598"></u-icon>
+          <text class="section-title">问卷调查</text>
+        </view>
+        <text class="survey-count" v-if="surveys.length > 1">共 {{ surveys.length }} 份</text>
+      </view>
+      <view
+        class="survey-card"
+        v-for="survey in surveys"
+        :key="survey.id"
+        @click="goToSurvey(survey)"
+      >
+        <view class="survey-card-main">
+          <view class="survey-card-title-row">
+            <text class="survey-card-title">{{ survey.title }}</text>
+            <text class="survey-card-badge" :class="{ done: survey.submitted }">
+              {{ survey.submitted ? '已填写' : '进行中' }}
+            </text>
+          </view>
+          <text class="survey-card-desc" v-if="survey.description">{{ survey.description }}</text>
+          <view class="survey-card-footer">
+            <text class="survey-card-time" v-if="survey.endTime">截止 {{ survey.endTime }}</text>
+            <text class="survey-card-time" v-else>长期有效</text>
+            <text class="survey-card-action">{{ survey.submitted ? '查看 >' : '去填写 >' }}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
     <!-- 核心功能入口 -->
     <view class="core-functions-section">
       <view class="section-header">
@@ -98,94 +130,105 @@
         </view>
       </view>
       <view class="function-grid">
-        <view class="function-card access" @click="goToAccess">
+        <view class="function-card access" v-if="cardVisible('/subpackages/access/index')" @click="goToAccess">
           <view class="function-icon">
             <view class="icon-bg access-bg">
               <u-icon name="lock-open" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">开门</text>
+          <text class="function-title">{{ menuTitle('/subpackages/access/index', '开门') }}</text>
           <text class="function-subtitle">门禁</text>
         </view>
 
-        <view class="function-card repair" @click="goToRepairs">
+        <view class="function-card repair" v-if="cardVisible('/subpackages/repair/list')" @click="goToRepairs">
           <view class="function-icon">
             <view class="icon-bg repair-bg">
               <u-icon name="pushpin" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">报修</text>
+          <text class="function-title">{{ menuTitle('/subpackages/repair/list', '报修') }}</text>
           <text class="function-subtitle">{{ summary.repairStats.pending + summary.repairStats.processing }}个</text>
         </view>
 
-        <view class="function-card notice" @click="goToNotices">
+        <view class="function-card notice" v-if="cardVisible('/subpackages/community/notice/notice')" @click="goToNotices">
           <view class="function-icon">
             <view class="icon-bg notice-bg">
               <u-icon name="bell" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">公告</text>
+          <text class="function-title">{{ menuTitle('/subpackages/community/notice/notice', '公告') }}</text>
           <text class="function-subtitle">{{ summary.unreadNoticeCount }}未读</text>
         </view>
 
-        <view class="function-card community" @click="goToCommunity">
+        <view class="function-card community" v-if="cardVisible('/subpackages/community/activity-list/index')" @click="goToCommunity">
           <view class="function-icon">
             <view class="icon-bg community-bg">
               <u-icon name="home" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">动态</text>
+          <text class="function-title">{{ menuTitle('/subpackages/community/activity-list/index', '动态') }}</text>
           <text class="function-subtitle">{{ activities.length }}条</text>
         </view>
 
-        <view class="function-card convenience" @click="goToConvenience">
+        <view class="function-card convenience" v-if="cardVisible('/subpackages/convenience/services/index')" @click="goToConvenience">
           <view class="function-icon">
             <view class="icon-bg convenience-bg">
               <u-icon name="grid" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">便民</text>
+          <text class="function-title">{{ menuTitle('/subpackages/convenience/services/index', '便民') }}</text>
           <text class="function-subtitle">服务</text>
         </view>
 
-        <view class="function-card house" @click="goToHouseBindings">
+        <view class="function-card house" v-if="cardVisible('/subpackages/user/house-binding/house-bindings')" @click="goToHouseBindings">
           <view class="function-icon">
             <view class="icon-bg house-bg">
               <u-icon name="home" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">房屋</text>
+          <text class="function-title">{{ menuTitle('/subpackages/user/house-binding/house-bindings', '房屋') }}</text>
           <text class="function-subtitle">绑定</text>
         </view>
 
-        <view class="function-card task" @click="goToTasks">
+        <view class="function-card task" v-if="cardVisible('/subpackages/tasks/task-list/task-list')" @click="goToTasks">
           <view class="function-icon">
             <view class="icon-bg task-bg">
               <u-icon name="list" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">任务</text>
+          <text class="function-title">{{ menuTitle('/subpackages/tasks/task-list/task-list', '任务') }}</text>
           <text class="function-subtitle">互助</text>
         </view>
 
-        <view class="function-card mall" @click="goToPointsMall">
+        <view class="function-card mall" v-if="cardVisible('/subpackages/wallet/points-mall/points-mall')" @click="goToPointsMall">
           <view class="function-icon">
             <view class="icon-bg mall-bg">
               <u-icon name="shopping-cart" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">积分商城</text>
+          <text class="function-title">{{ menuTitle('/subpackages/wallet/points-mall/points-mall', '积分商城') }}</text>
           <text class="function-subtitle">兑换</text>
         </view>
 
-        <view class="function-card feedback" @click="goToFeedback">
+        <view class="function-card feedback" v-if="cardVisible('/subpackages/community/feedback/feedback')" @click="goToFeedback">
           <view class="function-icon">
             <view class="icon-bg feedback-bg">
               <u-icon name="edit-pen" size="22" color="#fff"></u-icon>
             </view>
           </view>
-          <text class="function-title">反馈</text>
+          <text class="function-title">{{ menuTitle('/subpackages/community/feedback/feedback', '反馈') }}</text>
           <text class="function-subtitle">意见</text>
+        </view>
+
+        <!-- 安保打卡：仅登录用户可见，且受前台菜单控制（安保/物业角色） -->
+        <view class="function-card task" v-if="isLoggedIn && cardVisible('/subpackages/home/security-checkin/security-checkin')" @click="goToSecurityCheckin">
+          <view class="function-icon">
+            <view class="icon-bg task-bg">
+              <u-icon name="map" size="22" color="#fff"></u-icon>
+            </view>
+          </view>
+          <text class="function-title">{{ menuTitle('/subpackages/home/security-checkin/security-checkin', '安保打卡') }}</text>
+          <text class="function-subtitle">巡逻</text>
         </view>
       </view>
     </view>
@@ -276,13 +319,17 @@
 </template>
 
 <script>
+import { refreshFrontMenus, hasMenu, menuTitle as getMenuTitle } from '@/utils/frontMenu'
 import {articleCarousel, homeSummary, getHomeNotices, getHomeActivities} from "@/api/list/home";
 import {sign as signApi, signStatus as getSignStatusApi, signInfo as getSignInfoApi} from "@/api/list/login";
+import {getActiveSurveys} from "@/api/list/survey";
 export default {
   data() {
     return {
       statusBarHeight: 0,
       navBarHeight: 0,
+      // 前台菜单是否已加载（未加载时宫格全部显示，保底可用）
+      menuReady: false,
       currentBannerIndex: 0,
       imageLoaded: {},
       summary: {
@@ -294,6 +341,7 @@ export default {
       banners: [],
       notices: [],
       activities: [],
+      surveys: [],
       isLoggedIn: false,
       signStatus: {},
       pointsInfo: {},
@@ -303,6 +351,10 @@ export default {
   },
   onLoad() {},
   onShow() {
+  // 静默刷新前台菜单缓存（失败保底：宫格全显示）
+  refreshFrontMenus().then((list) => {
+    if (Array.isArray(list)) this.menuReady = true
+  })
     this.getStatusBarHeight()
     this.refreshHomeData()
   },
@@ -312,6 +364,17 @@ export default {
     })
   },
   methods: {
+    // 前台菜单控制宫格可见性：菜单未加载/无缓存时全部显示（保底）
+    cardVisible(url) {
+      if (!this.menuReady) return true
+      return hasMenu(url)
+    },
+
+    // 入口标题跟随后台「前台菜单」配置，未配置时用页面默认文案
+    menuTitle(url, fallback) {
+      return getMenuTitle(url, fallback)
+    },
+
     getStatusBarHeight() {
       // 获取系统信息（包含状态栏高度）
       const systemInfo = uni.getSystemInfoSync();
@@ -337,7 +400,8 @@ export default {
         this.loadPointsCard(),
         this.initBannerImages(),
         this.loadNotices(),
-        this.loadActivities()
+        this.loadActivities(),
+        this.loadSurveys()
       ]).finally(() => {
         this.isLoading = false
         if (typeof callback === 'function') {
@@ -570,6 +634,31 @@ export default {
         return
       }
       uni.navigateTo({ url: '/subpackages/community/feedback/feedback' })
+    },
+
+    loadSurveys() {
+      return getActiveSurveys().then(res => {
+        this.surveys = Array.isArray(res) ? res : []
+      }).catch(err => {
+        console.error('加载进行中问卷失败', err)
+        this.surveys = []
+      })
+    },
+
+    goToSurvey(survey) {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
+      uni.navigateTo({ url: '/subpackages/community/survey/detail?id=' + survey.id })
+    },
+
+    goToSecurityCheckin() {
+      if (!this.isLoggedIn) {
+        this.requireLogin()
+        return
+      }
+      uni.navigateTo({ url: '/subpackages/home/security-checkin/security-checkin' })
     },
     goToCommunity() {
       uni.navigateTo({
@@ -939,6 +1028,105 @@ export default {
         &:active {
           transform: scale(0.98);
           transition: transform 0.1s ease;
+        }
+      }
+    }
+  }
+
+  .survey-section {
+    margin: 0 35rpx 30rpx;
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18rpx;
+
+      .section-title {
+        font-size: 32rpx;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .survey-count {
+        font-size: 24rpx;
+        color: #8a94a6;
+      }
+    }
+
+    .survey-card {
+      background: linear-gradient(135deg, #ffffff 0%, #eef3fc 100%);
+      border: 1rpx solid rgba(59, 85, 152, 0.12);
+      border-radius: 24rpx;
+      padding: 26rpx 28rpx;
+      margin-bottom: 16rpx;
+      box-shadow: 0 4rpx 20rpx rgba(59, 85, 152, 0.08);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
+
+      .survey-card-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16rpx;
+
+        .survey-card-title {
+          flex: 1;
+          font-size: 30rpx;
+          font-weight: 600;
+          color: #263243;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .survey-card-badge {
+          flex-shrink: 0;
+          padding: 4rpx 14rpx;
+          border-radius: 18rpx;
+          background: rgba(59, 85, 152, 0.12);
+          color: #3b5598;
+          font-size: 20rpx;
+
+          &.done {
+            background: rgba(7, 193, 96, 0.12);
+            color: #07c160;
+          }
+        }
+      }
+
+      .survey-card-desc {
+        display: block;
+        margin-top: 10rpx;
+        font-size: 24rpx;
+        color: #6b7688;
+        line-height: 1.45;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .survey-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14rpx;
+
+        .survey-card-time {
+          font-size: 22rpx;
+          color: #8a94a6;
+        }
+
+        .survey-card-action {
+          font-size: 25rpx;
+          font-weight: 600;
+          color: #3b5598;
         }
       }
     }

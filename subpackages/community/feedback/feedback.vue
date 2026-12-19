@@ -127,7 +127,7 @@
           <text class="tip-item">• 请客观、真实地描述问题，避免情绪化表达</text>
           <text class="tip-item">• 如有相关图片，请一并提供，有助于我们更好地理解问题</text>
           <text class="tip-item">• 我们会在1-3个工作日内处理您的反馈</text>
-          <text class="tip-item">• 紧急问题请拨打物业热线：400-123-4567</text>
+          <text class="tip-item" @click="callHotline">• 紧急问题请拨打物业热线：{{ hotline }}</text>
           <text class="tip-item">• 恶意举报、虚假信息将被严肃处理</text>
         </view>
       </view>
@@ -141,9 +141,13 @@
 </template>
 
 <script>
+import { submitFeedback, getMyFeedbacks, getAppConfig } from '@/api/list/feedback'
+import { uploadFile } from '@/api/list/upload'
+
 export default {
   data() {
     return {
+      hotline: '400-123-4567',
       feedbackTypes: [
         { label: '物业服务', value: 'property', icon: 'home', color: '#3b5598' },
         { label: '设施维修', value: 'maintenance', icon: 'home', color: '#ff6b35' },
@@ -165,35 +169,7 @@ export default {
         contact: '',
         urgency: 'normal'
       },
-      feedbackHistory: [
-        {
-          id: 1,
-          type: 'maintenance',
-          title: '电梯按钮失灵',
-          content: '3号楼电梯的5楼按钮经常失灵，需要按很多次才有反应',
-          status: 'processing',
-          urgency: 'normal',
-          submitTime: '2024-11-10 14:30'
-        },
-        {
-          id: 2,
-          type: 'environment',
-          title: '垃圾清理不及时',
-          content: '小区垃圾桶经常满溢，影响环境卫生',
-          status: 'resolved',
-          urgency: 'important',
-          submitTime: '2024-11-08 09:15'
-        },
-        {
-          id: 3,
-          type: 'property',
-          title: '物业费缴纳流程复杂',
-          content: '建议简化物业费缴纳流程，支持更多支付方式',
-          status: 'resolved',
-          urgency: 'normal',
-          submitTime: '2024-11-05 16:45'
-        }
-      ]
+      feedbackHistory: []
     }
   },
   computed: {
@@ -203,7 +179,45 @@ export default {
              this.formData.content.trim()
     }
   },
+  onLoad() {
+    this.loadHistory()
+    this.loadHotline()
+  },
   methods: {
+    // 加载我的反馈历史
+    async loadHistory() {
+      try {
+        const res = await getMyFeedbacks(1, 20)
+        const records = (res && Array.isArray(res.records) ? res.records : []) || []
+        const statusMap = { 0: 'pending', 1: 'replied', 2: 'resolved' }
+        this.feedbackHistory = records.map((item) => ({
+          id: item.id,
+          type: item.type,
+          title: item.title,
+          content: item.content,
+          status: statusMap[item.status] || 'pending',
+          urgency: item.urgency || 'normal',
+          submitTime: (item.createdAt || '').replace('T', ' ').substring(0, 16),
+          reply: item.reply || '',
+          replyTime: item.replyTime ? String(item.replyTime).replace('T', ' ').substring(0, 16) : ''
+        }))
+      } catch (err) {
+        console.error('获取反馈历史失败:', err)
+      }
+    },
+
+    // 加载紧急热线配置（可在后台小区配置里修改）
+    async loadHotline() {
+      try {
+        const res = await getAppConfig('feedback.hotline')
+        if (res && res['feedback.hotline']) {
+          this.hotline = res['feedback.hotline']
+        }
+      } catch (err) {
+        // 配置接口失败用默认热线
+      }
+    },
+
     selectType(type) {
       this.formData.type = type
     },
@@ -239,6 +253,7 @@ export default {
     getStatusText(status) {
       const statusMap = {
         pending: '待处理',
+        replied: '已回复',
         processing: '处理中',
         resolved: '已解决',
         rejected: '已拒绝'
@@ -308,7 +323,7 @@ export default {
       if (this.formData.urgency === 'urgent') {
         uni.showModal({
           title: '紧急反馈',
-          content: '您选择了紧急反馈，建议直接拨打物业热线：400-123-4567\n\n是否继续提交？',
+          content: `您选择了紧急反馈，建议直接拨打物业热线：${this.hotline}\n\n是否继续提交？`,
           success: (res) => {
             if (res.confirm) {
               this.doSubmit()
@@ -320,36 +335,46 @@ export default {
       }
     },
 
-    doSubmit() {
-      uni.showLoading({
-        title: '提交中...'
-      })
+    async doSubmit() {
+      uni.showLoading({ title: '提交中...' })
 
-      // 模拟提交
-      setTimeout(() => {
-        uni.hideLoading()
+      try {
+        // 先上传图片（本地临时路径 -> 服务器URL）
+        const imageUrls = []
+        for (const img of this.formData.images) {
+          if (img.startsWith('http')) {
+            imageUrls.push(img)
+          } else {
+            const upRes = await uploadFile(img)
+            if (upRes && (upRes.code == 200 || upRes.code == '200') && upRes.url) {
+              imageUrls.push(upRes.url)
+            } else {
+              throw new Error('图片上传失败，请重试或移除图片后再提交')
+            }
+          }
+        }
 
-        // 添加到历史记录
-        const newFeedback = {
-          id: Date.now(),
+        // 提交反馈
+        await submitFeedback({
           type: this.formData.type,
           title: this.formData.title,
           content: this.formData.content,
-          status: 'pending',
-          urgency: this.formData.urgency,
-          submitTime: this.formatTime(new Date())
-        }
-
-        this.feedbackHistory.unshift(newFeedback)
-
-        // 清空表单
-        this.resetForm()
-
-        uni.showToast({
-          title: '提交成功',
-          icon: 'success'
+          images: imageUrls,
+          contact: this.formData.contact,
+          urgency: this.formData.urgency
         })
-      }, 2000)
+
+        uni.hideLoading()
+        uni.showToast({ title: '提交成功', icon: 'success' })
+
+        // 刷新历史并清空表单
+        this.resetForm()
+        this.loadHistory()
+      } catch (err) {
+        uni.hideLoading()
+        console.error('提交反馈失败:', err)
+        uni.showToast({ title: (err && err.message) || '提交失败，请稍后重试', icon: 'none' })
+      }
     },
 
     resetForm() {
@@ -364,12 +389,22 @@ export default {
     },
 
     viewFeedbackDetail(item) {
+      let content = item.content
+      if (item.reply) {
+        content += `\n\n【物业回复】${item.replyTime ? item.replyTime + '\n' : ''}${item.reply}`
+      }
       uni.showModal({
         title: item.title,
-        content: item.content,
+        content: content,
         showCancel: false,
         confirmText: '知道了'
       })
+    },
+
+    callHotline() {
+      if (this.hotline) {
+        uni.makePhoneCall({ phoneNumber: String(this.hotline) })
+      }
     },
 
     formatTime(date) {

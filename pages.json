@@ -1,5 +1,6 @@
 {
-	"pages": [{
+	"pages": [
+		{
 			"path": "pages/index/index",
 			"style": {
 				"navigationBarTitleText": "首页",
@@ -22,9 +23,11 @@
 			}
 		}
 	],
-	"subpackages": [{
+	"subpackages": [
+		{
 			"root": "subpackages/user",
-			"pages": [{
+			"pages": [
+				{
 					"path": "profile/profile",
 					"style": {
 						"navigationBarTitleText": "个人资料"
@@ -65,7 +68,8 @@
 		},
 		{
 			"root": "subpackages/wallet",
-			"pages": [{
+			"pages": [
+				{
 					"path": "points/points",
 					"style": {
 						"navigationBarTitleText": "积分管理"
@@ -81,7 +85,8 @@
 		},
 		{
 			"root": "subpackages/tasks",
-			"pages": [{
+			"pages": [
+				{
 					"path": "task-list/task-list",
 					"style": {
 						"navigationBarTitleText": "任务中心",
@@ -111,7 +116,8 @@
 		},
 		{
 			"root": "subpackages/community",
-			"pages": [{
+			"pages": [
+				{
 					"path": "message/message",
 					"style": {
 						"navigationBarTitleText": "消息"
@@ -124,15 +130,21 @@
 					}
 				},
 				{
-						"path": "notice/detail",
-						"style": {
-							"navigationBarTitleText": "公告详情"
-						}
-					},
+					"path": "notice/detail",
+					"style": {
+						"navigationBarTitleText": "公告详情"
+					}
+				},
 				{
 					"path": "feedback/feedback",
 					"style": {
 						"navigationBarTitleText": "意见反馈"
+					}
+				},
+				{
+					"path": "survey/detail",
+					"style": {
+						"navigationBarTitleText": "问卷调查"
 					}
 				},
 				{
@@ -158,7 +170,8 @@
 		},
 		{
 			"root": "subpackages/settings",
-			"pages": [{
+			"pages": [
+				{
 					"path": "settings/settings",
 					"style": {
 						"navigationBarTitleText": "设置"
@@ -186,7 +199,8 @@
 		},
 		{
 			"root": "subpackages/repair",
-			"pages": [{
+			"pages": [
+				{
 					"path": "list",
 					"style": {
 						"navigationBarTitleText": "报修管理",
@@ -221,35 +235,59 @@
 		},
 		{
 			"root": "subpackages/home",
-			"pages": [{
-				"path": "article-detail",
-				"style": {
-					"navigationBarTitleText": "文章详情"
+			"pages": [
+				{
+					"path": "article-detail",
+					"style": {
+						"navigationBarTitleText": "文章详情"
+					}
+				},
+				{
+					"path": "security-checkin/security-checkin",
+					"style": {
+						"navigationBarTitleText": "安保打卡"
+					}
 				}
-			}, {
-				"path": "security-checkin/security-checkin",
-				"style": {
-					"navigationBarTitleText": "安保打卡"
-				}
-			}]
+			]
 		},
 		{
 			"root": "subpackages/convenience",
-			"pages": [{
-				"path": "services/index",
-				"style": {
-					"navigationBarTitleText": "便民服务"
+			"pages": [
+				{
+					"path": "services/index",
+					"style": {
+						"navigationBarTitleText": "便民服务"
+					}
 				}
-			}]
+			]
 		},
 		{
 			"root": "subpackages/access",
-			"pages": [{
-				"path": "index",
-				"style": {
-					"navigationBarTitleText": "门禁开门"
+			"pages": [
+				{
+					"path": "index",
+					"style": {
+						"navigationBarTitleText": "门禁开门"
+					}
 				}
-			}]
+			]
+		},
+		{
+			"root": "subpackages/vehicle",
+			"pages": [
+				{
+					"path": "register",
+					"style": {
+						"navigationBarTitleText": "临时车辆登记"
+					}
+				},
+				{
+					"path": "manage",
+					"style": {
+						"navigationBarTitleText": "车辆查询"
+					}
+				}
+			]
 		}
 	],
 	"preloadRule": {
@@ -279,7 +317,8 @@
 		"backgroundColor": "#ffffff",
 		"height": "55px",
 		"fontSize": "12px",
-		"list": [{
+		"list": [
+			{
 				"pagePath": "pages/index/index",
 				"iconPath": "/static/image/tabBar/home.png",
 				"selectedIconPath": "/static/image/tabBar/home-a.png",

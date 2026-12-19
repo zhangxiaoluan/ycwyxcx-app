@@ -137,6 +137,7 @@ import { securityCheckin } from '@/api/list/home'
 import {uploadFile} from "@/api/list/login";
 // import iconPath from '@/static/location.png'
 import {geocoderLocation} from "@/api/list/user";
+import { guardPage } from '@/utils/frontMenu';
 export default {
   data() {
     return {
@@ -148,7 +149,8 @@ export default {
         latitude: 0,
         imageUrls: [],
         markers: [],
-        communityId: 1,
+        // 小区归属由后端按登录用户绑定的房屋自动判定，前端不传
+        communityId: null,
         checkinType: 1,
         remark: ''
       },
@@ -165,6 +167,18 @@ export default {
     }
   },
   onLoad() {
+    // 登录拦截：游客直接引导去登录
+    if (!uni.getStorageSync('token')) {
+      uni.showToast({ title: '请先登录', icon: 'none' })
+      setTimeout(() => {
+        uni.redirectTo({ url: '/pages/login/login' })
+      }, 600)
+      return
+    }
+    // 前台菜单权限拦截：非安保/物业角色无该菜单时退回
+    if (!guardPage('/subpackages/home/security-checkin/security-checkin')) {
+      return
+    }
     this.getCurrentLocation()
     // let longitude = 106.28847
     // let latitude = 38.47371

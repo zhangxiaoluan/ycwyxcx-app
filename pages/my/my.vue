@@ -38,11 +38,11 @@
 			<view class="section-title">我的服务</view>
 			<view class="services-grid">
 					<!-- 房屋信息绑定 -->
-					<view class="service-card" @click="goToHouseBinding">
+					<view class="service-card" v-if="hasMenu('/subpackages/user/house-binding/house-bindings')" @click="goToHouseBinding">
 						<view class="service-icon house-binding">
 							<u-icon name="home" size="28" color="#07c160"></u-icon>
 						</view>
-						<text class="service-title">房屋信息</text>
+						<text class="service-title">{{ menuTitle('/subpackages/user/house-binding/house-bindings', '房屋信息') }}</text>
 						<view class="service-status" :class="{ verified: hasHouseBinding }">
 							{{ hasHouseBinding ? '已绑定' : '未绑定' }}
 						</view>
@@ -50,19 +50,19 @@
 
 
 				<!-- 家庭成员管理 -->
-				<view class="service-card" @click="goToFamilyMembers">
+				<view class="service-card" v-if="hasMenu('/subpackages/user/family-members/family-members')" @click="goToFamilyMembers">
 					<view class="service-icon family">
 						<u-icon name="man-add" size="28" color="#3b5598"></u-icon>
 					</view>
-					<text class="service-title">家庭成员</text>
+					<text class="service-title">{{ menuTitle('/subpackages/user/family-members/family-members', '家庭成员') }}</text>
 				</view>
 
 				<!-- 积分管理 -->
-				<view class="service-card" @click="goToShopping">
+				<view class="service-card" v-if="hasMenu('/subpackages/wallet/points-mall/points-mall')" @click="goToShopping">
 					<view class="service-icon shopping">
 						<u-icon name="shopping-cart" size="28" color="#d33c21"></u-icon>
 					</view>
-					<text class="service-title">积分商城</text>
+					<text class="service-title">{{ menuTitle('/subpackages/wallet/points-mall/points-mall', '积分商城') }}</text>
 				</view>
 			</view>
 		</view>
@@ -72,11 +72,11 @@
 			<view class="section-title">常用功能</view>
 			<view class="action-list">
 
-				<view class="action-item" @click="goToIdentityVerification">
+				<view class="action-item" v-if="hasMenu('/subpackages/user/identity-verification/identity-verification')" @click="goToIdentityVerification">
 					<view class="action-icon">
 						<u-icon name="account-fill" size="20" color="#3b5598"></u-icon>
 					</view>
-					<text class="action-text">实名认证</text>
+					<text class="action-text">{{ menuTitle('/subpackages/user/identity-verification/identity-verification', '实名认证') }}</text>
 					<view class="action-status" :class="{ 'signed': userInfo.isVerified }">
 						{{ userInfo.isVerified ? '已认证' : '未认证' }}
 					</view>
@@ -98,15 +98,15 @@
           <view class="action-icon">
             <u-icon name="kefu-ermai" size="20" color="#3b5598"></u-icon>
           </view>
-          <text class="action-text">成为物业</text>
+          <text class="action-text">{{ menuTitle('/subpackages/user/property/index', '成为物业') }}</text>
           <u-icon name="arrow-right" size="14" color="#ccc"></u-icon>
         </view>
 
-				<view class="action-item" @click="goToSettings">
+				<view class="action-item" v-if="hasMenu('/subpackages/settings/settings/settings')" @click="goToSettings">
 					<view class="action-icon">
 						<u-icon name="setting" size="20" color="#3b5598"></u-icon>
 					</view>
-					<text class="action-text">设置</text>
+					<text class="action-text">{{ menuTitle('/subpackages/settings/settings/settings', '设置') }}</text>
 					<u-icon name="arrow-right" size="14" color="#ccc"></u-icon>
 				</view>
 			</view>
@@ -183,6 +183,7 @@
 </template>
 
 <script>
+import { refreshFrontMenus, hasMenu, menuTitle as getMenuTitle } from '@/utils/frontMenu'
   import {sign, signInfo, userMe, signStatus} from "../../api/list/login";
   import {getBinding} from "../../api/list/house-binding";
 	export default {
@@ -217,10 +218,22 @@
 		},
 		onLoad() {},
 		onShow() {
+// 静默刷新前台菜单缓存（控制入口可见性）
+refreshFrontMenus().catch(() => {})
       this.isLoggedIn = !!uni.getStorageSync('token')
       this.initHandle()
     },
 		methods: {
+		// 前台菜单控制入口可见性（无缓存时保底全显示）
+		hasMenu(url) {
+			return hasMenu(url)
+		},
+
+		// 入口标题跟随后台「前台菜单」配置，未配置时用页面默认文案
+		menuTitle(url, fallback) {
+			return getMenuTitle(url, fallback)
+		},
+
       initHandle(){
         this.getStatusBarHeight()
         if (!this.isLoggedIn) {

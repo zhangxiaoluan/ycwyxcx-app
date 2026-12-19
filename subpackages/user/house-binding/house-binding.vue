@@ -94,19 +94,38 @@
           </picker>
         </view>
 
+        <!-- 单元选择 -->
+        <view class="form-item" v-if="unitList.length > 0">
+          <text class="label">选择单元</text>
+          <picker
+            @change="onUnitChange"
+            :value="unitIndex"
+            :range="unitList"
+            range-key="name"
+            :disabled="unitList.length === 0"
+          >
+            <view class="picker-content">
+              <text class="picker-text" :class="{ placeholder: !selectedUnit }">
+                {{ selectedUnit ? selectedUnit.name : '请选择单元' }}
+              </text>
+              <text class="picker-arrow">▼</text>
+            </view>
+          </picker>
+        </view>
+
         <!-- 房间选择 -->
         <view class="form-item">
           <text class="label">选择房间</text>
           <picker
             @change="onRoomChange"
             :value="roomIndex"
-            :range="roomList"
+            :range="filteredRoomList"
             range-key="roomNumber"
-            :disabled="roomList.length === 0"
+            :disabled="filteredRoomList.length === 0"
           >
             <view class="picker-content">
               <text class="picker-text" :class="{ placeholder: !selectedRoom }">
-                {{ selectedRoom ? selectedRoom.roomNumber : '请选择房间' }}
+                {{ selectedRoom ? selectedRoom.roomNumber : roomPickerPlaceholder }}
               </text>
               <text class="picker-arrow">▼</text>
             </view>
@@ -130,7 +149,9 @@
               <text class="picker-arrow">▼</text>
             </view>
           </picker>
-          <text v-if="!currentRoomHasOwner && formData.roomId" class="hint-text">该房间暂无业主，请先以业主身份绑定</text>
+          <!-- 房间无业主时的引导提示：只在还没选关系时显示，选了"业主"就不再打扰 -->
+          <text v-if="!currentRoomHasOwner && formData.roomId && !selectedRelation" class="hint-text">该房间暂无业主，请先以业主身份绑定</text>
+          <text v-else-if="!currentRoomHasOwner && selectedRelation && selectedRelation.id === 1" class="hint-text ok">您将以首位业主身份提交绑定，待物业审核通过后生效</text>
         </view>
 
         <!-- 车牌号 -->
@@ -230,6 +251,10 @@ export default {
       ],
       relationIndex: null,
 
+      // 单元
+      unitList: [],
+      unitIndex: null,
+
       // 业主校验
       currentRoomHasOwner: false,
 
@@ -249,7 +274,21 @@ export default {
       return this.buildingList[this.buildingIndex] || null
     },
     selectedRoom() {
-      return this.roomList[this.roomIndex] || null
+      return this.filteredRoomList[this.roomIndex] || null
+    },
+    selectedUnit() {
+      return this.unitList[this.unitIndex] || null
+    },
+    // 按所选单元过滤房间；楼栋没有单元数据（如营业房）时不过滤
+    filteredRoomList() {
+      if (this.unitList.length === 0) return this.roomList
+      if (!this.selectedUnit) return []
+      return this.roomList.filter(room => String(room.unit) === this.selectedUnit.id)
+    },
+    roomPickerPlaceholder() {
+      if (!this.formData.buildingId) return '请先选择楼栋'
+      if (this.unitList.length > 0 && !this.selectedUnit) return '请先选择单元'
+      return '请选择房间'
     },
     currentRelationList() {
       if (!this.formData.roomId) return []
@@ -309,11 +348,40 @@ export default {
         const result = await getRooms(communityId, buildingId)
         if (result && Array.isArray(result)) {
           this.roomList = result
+          this.buildUnitList()
         }
       } catch (error) {
         console.error('获取房间列表失败:', error)
         uni.showToast({ title: '获取房间列表失败', icon: 'none' })
       }
+    },
+
+    // 从房间列表里提取单元（营业房等无单元数据则列表为空，隐藏单元选择）
+    buildUnitList() {
+      const unitSet = new Set()
+      this.roomList.forEach(room => {
+        const unit = room.unit
+        if (unit !== null && unit !== undefined && String(unit).trim() !== '') {
+          unitSet.add(String(unit).trim())
+        }
+      })
+      const units = [...unitSet].sort((a, b) => {
+        const na = parseFloat(a)
+        const nb = parseFloat(b)
+        if (!isNaN(na) && !isNaN(nb)) return na - nb
+        return a.localeCompare(b, 'zh-CN')
+      })
+      this.unitList = units.map(unit => ({ id: unit, name: unit + '单元' }))
+      // 只有一个单元时自动选中
+      this.unitIndex = this.unitList.length === 1 ? 0 : null
+    },
+
+    onUnitChange(e) {
+      this.unitIndex = e.detail.value
+      this.formData.roomId = ''
+      this.formData.roomName = ''
+      this.roomIndex = null
+      this.resetRelation()
     },
 
     onGenderChange(e) {
@@ -338,6 +406,8 @@ export default {
         this.roomList = []
         this.buildingIndex = null
         this.roomIndex = null
+        this.unitList = []
+        this.unitIndex = null
         this.resetRelation()
         this.loadBuildings(selected.id)
       }
@@ -353,6 +423,8 @@ export default {
         this.formData.roomName = ''
         this.roomList = []
         this.roomIndex = null
+        this.unitList = []
+        this.unitIndex = null
         this.resetRelation()
         this.loadRooms(this.formData.communityId, selected.id)
       }
@@ -360,10 +432,11 @@ export default {
 
     onRoomChange(e) {
       this.roomIndex = e.detail.value
-      const selected = this.roomList[this.roomIndex]
+      const selected = this.filteredRoomList[this.roomIndex]
       if (selected) {
         this.formData.roomId = selected.id
-        this.formData.roomName = selected.roomNumber || selected.name
+        // 优先用完整房号编码（如 2-1-301），比单看 "301" 更直观
+        this.formData.roomName = selected.roomCode || selected.roomNumber || selected.name
         // 业主校验
         this.currentRoomHasOwner = !!selected.hasOwner
         this.relationIndex = null
@@ -466,6 +539,10 @@ export default {
           font-size: 24rpx;
           color: #e6a23c;
           margin-top: 10rpx;
+
+          &.ok {
+            color: #52c41a;
+          }
         }
 
         .picker-content {

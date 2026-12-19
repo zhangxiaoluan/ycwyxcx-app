@@ -7,8 +7,8 @@ const TX_BASE_URL = ''
 
 // #ifdef MP-WEIXIN
 // 本地环境：http://localhost:18802
-// const BASE_URL = 'http://localhost:18802'
-const BASE_URL = 'https://app.dszhwy.cn'
+const BASE_URL = 'http://localhost:18802'
+//const BASE_URL = 'https://app.dszhwy.cn'
 const TX_BASE_URL = 'https://apis.map.qq.com'
 // #endif
 
@@ -69,6 +69,7 @@ export const sendRequest = (target, config) => {
                         setTimeout(function () {
                             uni.reLaunch({url: '/pages/login/login'})
                         }, 500)
+                        reject(data)
                         break
                     default:
                         reject(data)
