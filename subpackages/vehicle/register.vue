@@ -116,7 +116,7 @@
 			// 未登录先去登录（手机号验证依赖登录态）
 			const token = uni.getStorageSync('token')
 			if (!token) {
-				uni.redirectTo({
+				uni.navigateTo({
 					url: '/pages/login/login'
 				})
 				return

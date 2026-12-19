@@ -7,11 +7,43 @@ const TX_BASE_URL = ''
 
 // #ifdef MP-WEIXIN
 // 本地环境：http://localhost:18802
-const BASE_URL = 'http://localhost:18802'
-//const BASE_URL = 'https://app.dszhwy.cn'
+//const BASE_URL = 'http://localhost:18802'
+const BASE_URL = 'https://app.dszhwy.cn'
 const TX_BASE_URL = 'https://apis.map.qq.com'
 // #endif
 
+
+/**
+ * 401 统一处理：只清理失效登录态，不做任何自动跳转。
+ *
+ * 原因：自动跳登录页会在「游客点暂不登录」或后台请求返回 401 时把用户强制弹回登录页，
+ * 属于微信审核明确禁止的「强制登录 / 反复弹窗」。登录引导统一由用户主动操作触发
+ * （点"我的"、进入需登录的功能页等）。
+ */
+let authExpiredNotified = false
+
+const handleUnauthorized = (message) => {
+    try {
+        // 游客本身就没有 token，无需清理也无需提示
+        if (!uni.getStorageSync('token')) {
+            return
+        }
+        uni.removeStorageSync('token')
+        uni.removeStorageSync('wyToken')
+        uni.removeStorageSync('wyUserInfo')
+        // 前端菜单缓存与登录态绑定，一并清掉避免串权限
+        uni.removeStorageSync('frontMenus')
+        uni.removeStorageSync('frontMenusTime')
+        uni.removeStorageSync('frontMenusToken')
+    } catch (e) {
+        // 清理失败不影响业务流程
+    }
+    if (!authExpiredNotified) {
+        authExpiredNotified = true
+        uni.showToast({title: message || '登录已失效，请重新登录', icon: 'none'})
+        setTimeout(() => { authExpiredNotified = false }, 3000)
+    }
+}
 
 export const sendRequest = (target, config) => {
     let token = uni.getStorageSync('token')
@@ -65,10 +97,8 @@ export const sendRequest = (target, config) => {
                         resolve(result)
                         break
                     case 401:
-                        uni.showToast({title: data.message, icon: 'none'})
-                        setTimeout(function () {
-                            uni.reLaunch({url: '/pages/login/login'})
-                        }, 500)
+                        // 不自动跳登录页：只清失效登录态，登录引导由用户主动操作触发
+                        handleUnauthorized(data.message)
                         reject(data)
                         break
                     default:

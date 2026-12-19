@@ -1,5 +1,11 @@
 <template>
   <view class="login-container">
+    <!-- 返回入口：用户可取消登录返回上一页 -->
+    <view class="back-btn" @click="handleBack">
+      <u-icon name="arrow-left" size="22" color="#3b5598"></u-icon>
+      <text class="back-text">返回</text>
+    </view>
+
     <!-- 背景装饰 -->
     <view class="bg-decoration">
       <view class="bg-shape shape-1"></view>
@@ -53,6 +59,12 @@
           </view>          <text class="agreement-note">同意后才会发起手机号授权；位置、相机、相册权限将在使用对应功能时另行请求，可随时在微信设置中撤回。</text>
 
         </view>
+
+        <!-- 暂不登录：游客可继续浏览公告、社区动态、便民信息 -->
+        <view class="skip-login" @click="skipLogin">
+          <text class="skip-login-text">暂不登录，先逛逛</text>
+        </view>
+        <text class="skip-login-note">浏览公告、社区动态、便民信息无需登录；登录后才能使用报修、房屋绑定等个人功能</text>
       </view>
     </view>
 
@@ -146,7 +158,31 @@ export default {
     },
 
     redirectToHome() {
-      uni.switchTab({url: '/pages/index/index'})
+      // 从功能页跳来登录的，登录成功返回原页面继续操作；直接打开登录页则回首页
+      const pages = getCurrentPages()
+      if (pages.length > 1) {
+        uni.navigateBack({delta: 1})
+      } else {
+        uni.switchTab({url: '/pages/index/index'})
+      }
+    },
+
+    // 取消登录：有上一页则返回，否则回首页
+    handleBack() {
+      const pages = getCurrentPages()
+      if (pages.length > 1) {
+        uni.navigateBack({delta: 1})
+      } else {
+        uni.switchTab({url: '/pages/index/index'})
+      }
+    },
+
+    // 暂不登录：以游客身份继续浏览
+    skipLogin() {
+      uni.showToast({title: '可先浏览公告和社区动态', icon: 'none'})
+      setTimeout(() => {
+        uni.switchTab({url: '/pages/index/index'})
+      }, 300)
     }
   }
 }
@@ -156,12 +192,55 @@ export default {
 .login-container {
   position: relative;
   min-height: 100vh;
+
+  /* 返回按钮 */
+  .back-btn {
+    position: absolute;
+    top: 24rpx;
+    left: 24rpx;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+    padding: 12rpx 20rpx 12rpx 8rpx;
+    border-radius: 32rpx;
+    background: rgba(255, 255, 255, 0.7);
+
+    .back-text {
+      font-size: 26rpx;
+      color: #3b5598;
+    }
+  }
+
+  /* 暂不登录 */
+  .skip-login {
+    margin-top: 40rpx;
+    text-align: center;
+    padding: 16rpx;
+
+    .skip-login-text {
+      font-size: 28rpx;
+      color: #3b5598;
+      text-decoration: underline;
+    }
+  }
+
+  .skip-login-note {
+    display: block;
+    margin-top: 8rpx;
+    font-size: 22rpx;
+    color: #999;
+    text-align: center;
+    line-height: 1.6;
+  }
   background: linear-gradient(135deg, #ffffff 0%, #ffffff 50%, #7052a454 100%);
   display: flex;
-  align-items: center;
+  /* 用 flex-start + 子元素 margin:auto 居中：小屏内容超高时可滚动，不会把「暂不登录」裁掉 */
+  align-items: flex-start;
   justify-content: center;
-  padding: 40rpx;
-  overflow: hidden;
+  padding: 120rpx 40rpx 60rpx;
+  overflow-y: auto;
+  box-sizing: border-box;
 
   /* 背景装饰 */
   .bg-decoration {
@@ -241,6 +320,7 @@ export default {
     max-width: 700rpx;
     padding: 0;
     position: relative;
+    margin: auto 0;
 
     /* Logo区域 */
     .logo-section {

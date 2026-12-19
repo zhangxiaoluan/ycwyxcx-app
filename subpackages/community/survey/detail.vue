@@ -164,7 +164,7 @@ export default {
     if (!uni.getStorageSync('token')) {
       uni.showToast({ title: '请先登录后填写问卷', icon: 'none' })
       setTimeout(() => {
-        uni.redirectTo({ url: '/pages/login/login' })
+        uni.navigateTo({ url: '/pages/login/login' })
       }, 600)
       return
     }

@@ -341,17 +341,22 @@ export default {
         content: '确定要退出登录吗？',
         success: (res) => {
           if (res.confirm) {
-            // 清除用户信息
+            // 清除登录态与用户信息（token 是实际鉴权凭据，wyToken 为历史遗留）
             try {
+              uni.removeStorageSync('token')
               uni.removeStorageSync('wyToken')
-              // uni.removeStorageSync('auth_token')
+              uni.removeStorageSync('wyUserInfo')
+              // 清除前台菜单缓存，避免切换账号时串权限
+              uni.removeStorageSync('frontMenus')
+              uni.removeStorageSync('frontMenusTime')
+              uni.removeStorageSync('frontMenusToken')
             } catch (e) {
               console.error('清除用户信息失败', e)
             }
             uni.showToast({ title: '已退出登录', icon: 'success' })
-            // 跳转到登录页
+            // 退出后回首页以游客身份继续浏览，不强制跳登录页
             setTimeout(() => {
-              uni.reLaunch({ url: '/pages/login/login' })
+              uni.switchTab({ url: '/pages/index/index' })
             }, 1000)
           }
         }
