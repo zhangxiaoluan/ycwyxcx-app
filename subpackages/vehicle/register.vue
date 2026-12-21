@@ -144,8 +144,9 @@
 			loadPlate() {
 				// 预填闸口最近识别车牌（5 分钟窗内最新一条，后端已排除在场登记）；失败静默，不影响手输
 				vehicleLatestPlate(this.communityId).then((res) => {
-					if (res) {
-						this.form.plateNo = String(res)
+					// 后端空结果经 request wrapper 归一为 {}（truthy），必须判字符串且非空，否则会预填成 [object Object]
+					if (typeof res === 'string' && res.trim()) {
+						this.form.plateNo = res.trim()
 						this.plateRecognized = true
 					}
 				}).catch(() => {})
