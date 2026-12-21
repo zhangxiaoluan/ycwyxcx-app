@@ -14,6 +14,7 @@
 			<view class="form-item">
 				<text class="label required">车牌号</text>
 				<input class="input" v-model="form.plateNo" placeholder="如 宁A·12345（含新能源）" maxlength="10" />
+				<text class="recognize-tip" v-if="plateRecognized">已识别您在闸口的车辆，请核对</text>
 			</view>
 
 			<view class="form-item">
@@ -82,6 +83,7 @@
 <script>
 	import {
 		vehicleCommunityInfo,
+		vehicleLatestPlate,
 		vehicleRegister
 	} from '@/api/list/vehicle'
 
@@ -102,6 +104,7 @@
 					targetBuilding: ''
 				},
 				phoneCode: '',
+				plateRecognized: false,
 				manualPhone: false,
 				reasonIndex: 0,
 				durationIndex: 3,
@@ -135,6 +138,16 @@
 			loadCommunity() {
 				vehicleCommunityInfo(this.communityId).then((res) => {
 					this.community = res
+					this.loadPlate()
+				}).catch(() => {})
+			},
+			loadPlate() {
+				// 预填闸口最近识别车牌（5 分钟窗内最新一条，后端已排除在场登记）；失败静默，不影响手输
+				vehicleLatestPlate(this.communityId).then((res) => {
+					if (res) {
+						this.form.plateNo = String(res)
+						this.plateRecognized = true
+					}
 				}).catch(() => {})
 			},
 			onGetPhoneNumber(e) {
@@ -266,6 +279,13 @@
 			border-radius: 12rpx;
 			padding: 20rpx 24rpx;
 			font-size: 28rpx;
+		}
+
+		.recognize-tip {
+			display: block;
+			font-size: 24rpx;
+			color: #3b5598;
+			margin-top: 10rpx;
 		}
 
 		.picker {

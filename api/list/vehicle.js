@@ -38,3 +38,13 @@ export function vehicleList(params) {
     }
     return sendRequest(json)
 }
+
+// 登记页：闸口最近识别车牌（预填）
+export function vehicleLatestPlate(communityId) {
+    const json = {
+        url: '/app/vehicle/latest-plate',
+        method: 'get',
+        data: { communityId }
+    }
+    return sendRequest(json)
+}
