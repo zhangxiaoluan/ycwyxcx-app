@@ -116,14 +116,7 @@
 			}
 		},
 		onLoad(options) {
-			// 未登录先去登录（手机号验证依赖登录态）
-			const token = uni.getStorageSync('token')
-			if (!token) {
-				uni.navigateTo({
-					url: '/pages/login/login'
-				})
-				return
-			}
+			// 访客免登录：扫码直接填表，手机号走微信授权按钮验证（不依赖登录态）
 			// 二维码参数：普通参数 communityId，或小程序码 scene
 			let communityId = options.communityId || options.scene || ''
 			communityId = decodeURIComponent(communityId).replace(/^.*communityId=/, '')
