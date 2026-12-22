@@ -73,6 +73,19 @@
 			<view class="success-tip warn" v-else-if="result.gateOpened === false">闸门未自动开启，请联系门岗放行</view>
 			<view class="success-tip" v-else>请示意保安查看登记记录，祝您顺利</view>
 		</view>
+
+		<!-- 提交前车牌确认弹窗：防止预填或手输有误直接登记到车场平台 -->
+		<view class="confirm-mask" v-if="confirmVisible" @click="cancelConfirm">
+			<view class="confirm-dialog" @click.stop>
+				<view class="confirm-title">请确认车牌号</view>
+				<view class="confirm-sub">闸机将按此车牌登记放行，请核对是否与爱车一致</view>
+				<view class="confirm-plate plate-box" :class="isGreenPlate(form.plateNo.trim()) ? 'plate-green' : 'plate-blue'">{{ form.plateNo.trim() }}</view>
+				<view class="confirm-actions">
+					<button class="c-btn cancel" @click="cancelConfirm">取消修改</button>
+					<button class="c-btn ok" :loading="submitting" :disabled="submitting" @click="confirmSubmit">确认提交</button>
+				</view>
+			</view>
+		</view>
 	</view>
 </template>
 
@@ -102,6 +115,7 @@
 				manualPhone: false,
 				reasonIndex: 0,
 				submitting: false,
+				confirmVisible: false,
 				submitted: false,
 				result: {},
 				reasonTexts: REASONS
@@ -181,6 +195,14 @@
 					uni.showToast({ title: '请填写联系电话', icon: 'none' })
 					return
 				}
+				this.confirmVisible = true
+			},
+			cancelConfirm() {
+				if (this.submitting) return
+				this.confirmVisible = false
+			},
+			confirmSubmit() {
+				if (this.submitting) return
 				this.submitting = true
 				vehicleRegister({
 					communityId: this.communityId,
@@ -190,9 +212,12 @@
 					targetBuilding: this.form.targetBuilding.trim(),
 					reason: REASON_KEYS[this.reasonIndex]
 				}).then((res) => {
+					this.confirmVisible = false
 					this.result = res
 					this.submitted = true
-				}).catch(() => {}).finally(() => {
+				}).catch(() => {
+					// 失败留在确认弹窗或回到表单，不关闭弹窗方便核对后重试
+				}).finally(() => {
 					this.submitting = false
 				})
 			}
@@ -389,6 +414,75 @@
 		color: #fff !important;
 		border-radius: 44rpx !important;
 		font-size: 32rpx !important;
+	}
+
+	/* 提交前车牌确认弹窗 */
+	.confirm-mask {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: rgba(0, 0, 0, 0.5);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		z-index: 999;
+	}
+
+	.confirm-dialog {
+		width: 600rpx;
+		background: #fff;
+		border-radius: 20rpx;
+		padding: 40rpx 32rpx 32rpx;
+		box-sizing: border-box;
+
+		.confirm-title {
+			font-size: 34rpx;
+			font-weight: 600;
+			color: #333;
+			text-align: center;
+		}
+
+		.confirm-sub {
+			font-size: 25rpx;
+			color: #999;
+			text-align: center;
+			margin: 12rpx 0 32rpx;
+		}
+
+		.confirm-plate {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 56rpx;
+			margin-bottom: 40rpx;
+		}
+
+		.confirm-actions {
+			display: flex;
+			gap: 24rpx;
+
+			.c-btn {
+				flex: 1;
+				margin: 0;
+				border-radius: 40rpx;
+				font-size: 30rpx;
+				line-height: 80rpx;
+
+				&::after { border: none; }
+			}
+
+			.cancel {
+				background: #f2f3f5;
+				color: #666;
+			}
+
+			.ok {
+				background: #3b5598;
+				color: #fff;
+			}
+		}
 	}
 
 	.success-card {
