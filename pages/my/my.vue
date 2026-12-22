@@ -102,6 +102,14 @@
           <u-icon name="arrow-right" size="14" color="#ccc"></u-icon>
         </view>
 
+        <view class="action-item" @click="goToFeePay">
+          <view class="action-icon">
+            <u-icon name="red-packet" size="20" color="#3b5598"></u-icon>
+          </view>
+          <text class="action-text">物业缴费</text>
+          <u-icon name="arrow-right" size="14" color="#ccc"></u-icon>
+        </view>
+
 				<view class="action-item" v-if="hasMenu('/subpackages/settings/settings/settings')" @click="goToSettings">
 					<view class="action-icon">
 						<u-icon name="setting" size="20" color="#3b5598"></u-icon>
@@ -404,6 +412,13 @@ refreshFrontMenus().catch(() => {})
       }
         uni.navigateTo({
           url: '/subpackages/user/property/index'
+        })
+      },
+
+      // 物业缴费（页面内自带登录引导，不在入口强制弹登录）
+      goToFeePay() {
+        uni.navigateTo({
+          url: '/subpackages/fee/pay'
         })
       },
 

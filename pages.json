@@ -288,6 +288,17 @@
 					}
 				}
 			]
+		},
+		{
+			"root": "subpackages/fee",
+			"pages": [
+				{
+					"path": "pay",
+					"style": {
+						"navigationBarTitleText": "物业缴费"
+					}
+				}
+			]
 		}
 	],
 	"preloadRule": {
