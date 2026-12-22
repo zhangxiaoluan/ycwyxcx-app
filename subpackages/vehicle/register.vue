@@ -20,8 +20,8 @@
 					</view>
 				</view>
 				<input class="plate-box" :class="isGreenPlate(form.plateNo) ? 'plate-green' : 'plate-blue'"
-					v-model="form.plateNo" placeholder="如 宁A12345（含新能源）" maxlength="10"
-					:placeholder-style="isGreenPlate(form.plateNo) ? 'color:rgba(16,60,16,.4)' : 'color:rgba(255,255,255,.55)'" />
+					v-model="form.plateNo" placeholder="请输入车牌号" maxlength="10"
+					:placeholder-style="'font-size:34rpx;font-weight:400;letter-spacing:2rpx;' + (isGreenPlate(form.plateNo) ? 'color:rgba(16,60,16,.4)' : 'color:rgba(255,255,255,.6)')" />
 				<text class="recognize-tip" v-if="plateRecognized">已识别您在闸口的车辆，请核对</text>
 			</view>
 
