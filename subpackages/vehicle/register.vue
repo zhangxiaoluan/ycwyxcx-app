@@ -12,7 +12,13 @@
 			<view class="form-desc">登记后保安可按车牌联系您挪车，请如实填写</view>
 
 			<view class="form-item">
-				<text class="label required">车牌号</text>
+				<view class="label-row">
+					<text class="label required">车牌号</text>
+					<view class="re-fetch" @click="onRefreshPlate">
+						<u-icon name="reload" size="13" color="#2f5cd6"></u-icon>
+						<text class="re-fetch-text">{{ plateLoading ? '识别中...' : '重新获取识别车牌' }}</text>
+					</view>
+				</view>
 				<input class="plate-box" :class="isGreenPlate(form.plateNo) ? 'plate-green' : 'plate-blue'"
 					v-model="form.plateNo" placeholder="如 宁A12345（含新能源）" maxlength="10"
 					:placeholder-style="isGreenPlate(form.plateNo) ? 'color:rgba(16,60,16,.4)' : 'color:rgba(255,255,255,.55)'" />
@@ -92,6 +98,7 @@
 				},
 				phoneCode: '',
 				plateRecognized: false,
+				plateLoading: false,
 				manualPhone: false,
 				reasonIndex: 0,
 				submitting: false,
@@ -119,15 +126,27 @@
 					this.loadPlate()
 				}).catch(() => {})
 			},
-			loadPlate() {
-				// 预填闸口最近识别车牌（5 分钟窗内最新一条，后端已排除在场登记）；失败静默，不影响手输
+			loadPlate(manual) {
+				// 预填闸口近 60 秒临停识别车牌（后端已排除在场登记及月租等固定车）；自动预填失败静默，手动点击给提示
+				if (this.plateLoading) return
+				this.plateLoading = true
 				vehicleLatestPlate(this.communityId).then((res) => {
 					// 后端空结果经 request wrapper 归一为 {}（truthy），必须判字符串且非空，否则会预填成 [object Object]
 					if (typeof res === 'string' && res.trim()) {
 						this.form.plateNo = res.trim()
 						this.plateRecognized = true
+						if (manual) uni.showToast({ title: '已获取最新识别车牌', icon: 'none' })
+					} else if (manual) {
+						uni.showToast({ title: '暂未获取到临停识别记录，请手动输入', icon: 'none' })
 					}
-				}).catch(() => {})
+				}).catch(() => {
+					if (manual) uni.showToast({ title: '获取失败，请稍后重试或手动输入', icon: 'none' })
+				}).finally(() => {
+					this.plateLoading = false
+				})
+			},
+			onRefreshPlate() {
+				this.loadPlate(true)
 			},
 			onGetPhoneNumber(e) {
 				if (e.detail && e.detail.code) {
@@ -260,6 +279,27 @@
 			&.required::before {
 				content: '* ';
 				color: #f56c6c;
+			}
+		}
+
+		.label-row {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 12rpx;
+
+			.label { margin-bottom: 0; }
+
+			.re-fetch {
+				display: flex;
+				align-items: center;
+				padding: 4rpx 8rpx;
+
+				.re-fetch-text {
+					font-size: 24rpx;
+					color: #2f5cd6;
+					margin-left: 6rpx;
+				}
 			}
 		}
 
