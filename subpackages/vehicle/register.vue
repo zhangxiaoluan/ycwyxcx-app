@@ -225,8 +225,9 @@
 	}
 
 	.plate-green {
-		color: #103c10;
-		background: linear-gradient(180deg, #e2f3b8 0%, #8cc878 100%);
+		/* 仿真实小型新能源牌照（GA 36-2018 渐变绿）：左淡黄绿 → 右饱和绿，横向渐变，黑字 */
+		color: #101010;
+		background: linear-gradient(90deg, #eef7cf 0%, #b6dd8b 40%, #2f9e4f 100%);
 	}
 
 	.form-card {
