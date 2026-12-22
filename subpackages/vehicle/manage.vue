@@ -29,15 +29,11 @@
 				<text class="status" :class="item.status === 1 ? 'in' : 'out'">{{ item.status === 1 ? '在场' : '已离场' }}</text>
 			</view>
 			<view class="row">
-				<text class="row-label">联系人</text>
-				<text class="row-value">{{ item.visitorName || '-' }}</text>
+				<text class="row-label">电话</text>
+				<text class="row-value">{{ item.visitorPhone }}</text>
 				<text class="phone-tag" :class="item.phoneVerified === 1 ? 'verified' : 'unverified'">
 					{{ item.phoneVerified === 1 ? '已验证' : '未验证' }}
 				</text>
-			</view>
-			<view class="row">
-				<text class="row-label">电话</text>
-				<text class="row-value">{{ item.visitorPhone }}</text>
 			</view>
 			<view class="row">
 				<text class="row-label">去向</text>
@@ -46,10 +42,6 @@
 			<view class="row">
 				<text class="row-label">登记</text>
 				<text class="row-value">{{ formatTime(item.createdAt) }}</text>
-			</view>
-			<view class="row" v-if="item.status === 1 && item.expectedLeaveTime">
-				<text class="row-label">预计离</text>
-				<text class="row-value">{{ formatTime(item.expectedLeaveTime) }}</text>
 			</view>
 			<view class="card-actions">
 				<button class="action-btn call" size="mini" @click="call(item)">拨打 {{ item.visitorPhone }}</button>

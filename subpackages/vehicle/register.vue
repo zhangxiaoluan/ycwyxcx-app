@@ -13,13 +13,10 @@
 
 			<view class="form-item">
 				<text class="label required">车牌号</text>
-				<input class="input" v-model="form.plateNo" placeholder="如 宁A·12345（含新能源）" maxlength="10" />
+				<input class="plate-box" :class="isGreenPlate(form.plateNo) ? 'plate-green' : 'plate-blue'"
+					v-model="form.plateNo" placeholder="如 宁A12345（含新能源）" maxlength="10"
+					:placeholder-style="isGreenPlate(form.plateNo) ? 'color:rgba(16,60,16,.4)' : 'color:rgba(255,255,255,.55)'" />
 				<text class="recognize-tip" v-if="plateRecognized">已识别您在闸口的车辆，请核对</text>
-			</view>
-
-			<view class="form-item">
-				<text class="label">您的姓名</text>
-				<input class="input" v-model="form.visitorName" placeholder="怎么称呼您" maxlength="20" />
 			</view>
 
 			<view class="form-item">
@@ -52,13 +49,6 @@
 				</picker>
 			</view>
 
-			<view class="form-item">
-				<text class="label">预计停留</text>
-				<picker class="picker" :range="durationTexts" :value="durationIndex" @change="onDurationChange">
-					<view class="picker-text">{{ durationTexts[durationIndex] }}</view>
-				</picker>
-			</view>
-
 			<button class="submit-btn" :loading="submitting" @click="submit">提交登记</button>
 		</view>
 
@@ -66,7 +56,7 @@
 		<view class="success-card" v-if="submitted">
 			<u-icon name="checkmark-circle-fill" size="64" color="#07c160"></u-icon>
 			<view class="success-title">登记成功</view>
-			<view class="success-plate">{{ result.plateNo }}</view>
+			<view class="success-plate plate-box" :class="isGreenPlate(result.plateNo) ? 'plate-green' : 'plate-blue'">{{ result.plateNo }}</view>
 			<view class="success-row" v-if="result.visitorPhone">
 				<text>联系电话：{{ maskPhone(result.visitorPhone) }}{{ result.phoneVerified === 1 ? '（已验证）' : '（未验证）' }}</text>
 			</view>
@@ -89,8 +79,6 @@
 
 	const REASONS = ['访客', '装修', '搬家', '送货', '其他']
 	const REASON_KEYS = ['visit', 'decoration', 'moving', 'delivery', 'other']
-	// 预计停留时长（小时），过夜按次日 8 点
-	const DURATIONS = ['1 小时内', '2 小时内', '半天（4 小时）', '当天', '过夜']
 
 	export default {
 		data() {
@@ -99,7 +87,6 @@
 				community: null,
 				form: {
 					plateNo: '',
-					visitorName: '',
 					visitorPhone: '',
 					targetBuilding: ''
 				},
@@ -107,12 +94,10 @@
 				plateRecognized: false,
 				manualPhone: false,
 				reasonIndex: 0,
-				durationIndex: 3,
 				submitting: false,
 				submitted: false,
 				result: {},
-				reasonTexts: REASONS,
-				durationTexts: DURATIONS
+				reasonTexts: REASONS
 			}
 		},
 		onLoad(options) {
@@ -156,23 +141,10 @@
 			onReasonChange(e) {
 				this.reasonIndex = Number(e.detail.value)
 			},
-			onDurationChange(e) {
-				this.durationIndex = Number(e.detail.value)
-			},
-			buildExpectedLeaveTime() {
-				const now = new Date()
-				if (this.durationIndex === 4) {
-					// 过夜：次日 8 点
-					const t = new Date(now.getTime() + 24 * 3600 * 1000)
-					t.setHours(8, 0, 0, 0)
-					return this.formatDate(t)
-				}
-				const hours = [1, 2, 4, 12][this.durationIndex] || 12
-				return this.formatDate(new Date(now.getTime() + hours * 3600 * 1000))
-			},
-			formatDate(d) {
-				const p = (n) => (n < 10 ? '0' + n : '' + n)
-				return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+			// 新能源牌（8 位）绿牌样式，普通牌（7 位）蓝牌样式
+			isGreenPlate(plate) {
+				const pure = String(plate || '').replace(/[\s·]/g, '')
+				return pure.length >= 8
 			},
 			formatTime(t) {
 				return t ? String(t).replace('T', ' ').substring(0, 19) : '-'
@@ -194,12 +166,10 @@
 				vehicleRegister({
 					communityId: this.communityId,
 					plateNo: this.form.plateNo.trim(),
-					visitorName: this.form.visitorName.trim(),
 					visitorPhone: this.manualPhone ? this.form.visitorPhone.trim() : '',
 					phoneCode: this.phoneCode || '',
 					targetBuilding: this.form.targetBuilding.trim(),
-					reason: REASON_KEYS[this.reasonIndex],
-					expectedLeaveTime: this.buildExpectedLeaveTime()
+					reason: REASON_KEYS[this.reasonIndex]
 				}).then((res) => {
 					this.result = res
 					this.submitted = true
@@ -233,6 +203,30 @@
 			font-weight: 600;
 			color: #333;
 		}
+	}
+
+	/* 车牌样式：蓝牌白字 / 新能源绿牌（8 位自动切换） */
+	.plate-box {
+		height: 110rpx;
+		border-radius: 12rpx;
+		padding: 0 24rpx;
+		font-size: 52rpx;
+		font-weight: 700;
+		letter-spacing: 6rpx;
+		text-align: center;
+		box-sizing: border-box;
+		border: 3rpx solid #fff;
+		outline: 2rpx solid rgba(0, 0, 0, 0.12);
+	}
+
+	.plate-blue {
+		color: #fff;
+		background: #2f5cd6;
+	}
+
+	.plate-green {
+		color: #103c10;
+		background: linear-gradient(180deg, #e2f3b8 0%, #8cc878 100%);
 	}
 
 	.form-card {
