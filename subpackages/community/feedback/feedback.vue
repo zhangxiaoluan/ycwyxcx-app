@@ -46,14 +46,15 @@
             <view class="image-list">
               <view class="image-item" v-for="(image, index) in formData.images" :key="index">
                 <image :src="image" mode="aspectFill" @click="previewImage(index)"></image>
-                <button class="delete-image" @click="deleteImage(index)">
-                  <u-icon name="close" size="14" color="#fff"></u-icon>
-                </button>
+                <view class="delete-image" @click="deleteImage(index)">
+                  <u-icon name="close" size="13" color="#fff"></u-icon>
+                </view>
               </view>
               <view class="upload-btn" @click="chooseImage" v-if="formData.images.length < 4">
-                <u-icon name="camera" size="32" color="#999"></u-icon>
-                <text class="upload-text">添加图片</text>
-                <text class="upload-tips">最多4张</text>
+                <view class="upload-btn-inner">
+                  <u-icon name="plus" size="40" color="#a9b6cc"></u-icon>
+                  <text class="upload-text">添加图片</text>
+                </view>
               </view>
             </view>
           </view>
@@ -524,17 +525,15 @@ export default {
         .image-upload {
           .image-list {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15rpx;
-
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16rpx;
 
             .image-item {
               position: relative;
               width: 100%;
-              padding-top: 75%;
-              border-radius: 8rpx;
+              padding-top: 100%;
+              border-radius: 16rpx;
               overflow: hidden;
-              border: 1px solid #ebebeb;
 
               image {
                 position: absolute;
@@ -546,32 +545,28 @@ export default {
 
               .delete-image {
                 position: absolute;
-                top: 6rpx;
-                right: 6rpx;
-                width: 36rpx;
-                height: 36rpx;
-                border-radius: 100rpx;
-                background: rgba(0, 0, 0, 0.6);
-                border: none;
+                top: 8rpx;
+                right: 8rpx;
+                width: 40rpx;
+                height: 40rpx;
+                border-radius: 50%;
+                background: rgba(0, 0, 0, 0.5);
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                padding: 0;
               }
             }
 
             .upload-btn {
               position: relative;
-              border: 2rpx dashed #d9d9d9;
-              border-radius: 8rpx;
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: center;
-              padding: 40rpx;
+              width: 100%;
+              padding-top: 100%;
+              border: 2rpx dashed #dbe3f0;
+              border-radius: 16rpx;
+              background: #f7f9fc;
+              box-sizing: border-box;
 
-              &::before {
-                content: '';
+              .upload-btn-inner {
                 position: absolute;
                 top: 0;
                 left: 0;
@@ -581,18 +576,12 @@ export default {
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-              }
 
-              .upload-text {
-                font-size: 24rpx;
-                color: #999;
-                margin-top: 8rpx;
-              }
-
-              .upload-tips {
-                font-size: 20rpx;
-                color: #ccc;
-                margin-top: 4rpx;
+                .upload-text {
+                  font-size: 24rpx;
+                  color: #98a3b6;
+                  margin-top: 12rpx;
+                }
               }
             }
           }

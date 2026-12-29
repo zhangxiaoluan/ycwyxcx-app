@@ -68,11 +68,10 @@
             <view
               class="media-item add-media"
               v-if="selectedMedia.length < 9"
+              hover-class="add-media-hover"
               @click="showMediaOptions">
-              <view class="add-media-icon">
-                <u-icon name="camera" size="40" color="#ccc"></u-icon>
-              </view>
-              <text class="add-media-text">添加图片/视频</text>
+              <u-icon name="plus" size="44" color="#a9b6cc"></u-icon>
+              <text class="add-media-text">添加</text>
             </view>
           </view>
           <text class="media-tip">最多上传9张图片或1个视频</text>
@@ -151,23 +150,22 @@
           </view>
         </view>
         <view class="picker-options">
-          <view class="picker-option" @click="chooseImage">
-            <u-icon name="photo" size="24" color="#3b5598"></u-icon>
-            <text class="option-text">从相册选择</text>
+          <view class="mrow" hover-class="mrow-hover" @click="chooseImage">
+            <view class="mrow-icon">
+              <u-icon name="photo" size="24" color="#3b5598"></u-icon>
+            </view>
+            <text class="mrow-text">从相册选择</text>
+            <u-icon name="arrow-right" size="16" color="#c4ccd8"></u-icon>
           </view>
-          <view class="picker-option" @click="takePhoto">
-            <u-icon name="camera" size="24" color="#3b5598"></u-icon>
-            <text class="option-text">拍照</text>
-          </view>
-          <view class="picker-option" @click="chooseVideo" v-if="!hasVideo">
-            <u-icon name="play-circle" size="24" color="#3b5598"></u-icon>
-            <text class="option-text">选择视频</text>
-          </view>
-          <view class="picker-option" @click="recordVideo" v-if="!hasVideo">
-            <u-icon name="videocam" size="24" color="#3b5598"></u-icon>
-            <text class="option-text">录制视频</text>
+          <view class="mrow" hover-class="mrow-hover" @click="chooseVideo" v-if="!hasVideo">
+            <view class="mrow-icon">
+              <u-icon name="play-circle" size="24" color="#3b5598"></u-icon>
+            </view>
+            <text class="mrow-text">选择视频</text>
+            <u-icon name="arrow-right" size="16" color="#c4ccd8"></u-icon>
           </view>
         </view>
+        <view class="picker-cancel" hover-class="picker-cancel-hover" @click="showMediaPicker = false">取消</view>
       </view>
     </u-popup>
 
@@ -627,26 +625,22 @@ export default {
     .media-item {
       width: 200rpx;
       height: 200rpx;
-      border-radius: 12rpx;
+      border-radius: 16rpx;
       overflow: hidden;
       position: relative;
 
       &.add-media {
-        background-color: #f8f8f8;
-        border: 2rpx dashed #ddd;
+        background-color: #f7f9fc;
+        border: 2rpx dashed #dbe3f0;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
 
-        .add-media-icon {
-          margin-bottom: 10rpx;
-        }
-
         .add-media-text {
           font-size: 24rpx;
-          color: #999;
-          text-align: center;
+          color: #98a3b6;
+          margin-top: 14rpx;
         }
       }
 
@@ -674,8 +668,8 @@ export default {
 
         .media-delete {
           position: absolute;
-          top: 10rpx;
-          right: 10rpx;
+          top: 8rpx;
+          right: 8rpx;
           width: 40rpx;
           height: 40rpx;
           background-color: rgba(0, 0, 0, 0.5);
@@ -865,9 +859,7 @@ export default {
     }
   }
 
-  .picker-options,
   .privacy-options {
-    .picker-option,
     .privacy-option {
       display: flex;
       align-items: center;
@@ -885,5 +877,67 @@ export default {
       }
     }
   }
+}
+
+.media-picker {
+  .picker-options {
+    .mrow {
+      display: flex;
+      align-items: center;
+      height: 116rpx;
+      padding: 0 24rpx;
+      background: #f8fafd;
+      border-radius: 16rpx;
+      margin-bottom: 20rpx;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .mrow-icon {
+        width: 72rpx;
+        height: 72rpx;
+        border-radius: 50%;
+        background: #e8edf7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 24rpx;
+        flex-shrink: 0;
+      }
+
+      .mrow-text {
+        flex: 1;
+        font-size: 28rpx;
+        color: #333;
+        font-weight: 500;
+      }
+    }
+
+    .mrow-hover {
+      background: #eef2f8;
+    }
+  }
+
+  .picker-cancel {
+    margin-top: 30rpx;
+    height: 92rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28rpx;
+    color: #666;
+    background: #fff;
+    border: 2rpx solid #e8ecf3;
+    border-radius: 46rpx;
+  }
+
+  .picker-cancel-hover {
+    background: #f5f7fa;
+  }
+}
+
+.add-media-hover {
+  background-color: #eef2f8 !important;
 }
 </style>

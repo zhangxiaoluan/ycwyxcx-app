@@ -95,7 +95,7 @@
             </view>
 
             <view class="upload-btn" @click="chooseImage" v-if="formData.imageUrls.length < 3">
-              <u-icon name="plus" size="24" color="#999"></u-icon>
+              <u-icon name="plus" size="40" color="#a9b6cc"></u-icon>
               <text class="upload-text">添加照片</text>
             </view>
           </view>
@@ -497,9 +497,9 @@ export default {
 
         .image-item {
           position: relative;
-          width: 160rpx;
-          height: 160rpx;
-          border-radius: 15rpx;
+          width: 200rpx;
+          height: 200rpx;
+          border-radius: 16rpx;
           overflow: hidden;
 
           .uploaded-image {
@@ -509,34 +509,33 @@ export default {
 
           .delete-btn {
             position: absolute;
-            top: -10rpx;
-            right: -10rpx;
+            top: 8rpx;
+            right: 8rpx;
             width: 40rpx;
             height: 40rpx;
-            background: #f5222d;
+            background: rgba(0, 0, 0, 0.5);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 3rpx solid white;
           }
         }
 
         .upload-btn {
-          width: 160rpx;
-          height: 160rpx;
-          border: 2rpx dashed #ddd;
-          border-radius: 15rpx;
+          width: 200rpx;
+          height: 200rpx;
+          border: 2rpx dashed #dbe3f0;
+          border-radius: 16rpx;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          background: #f8f9fa;
+          background: #f7f9fc;
 
           .upload-text {
             font-size: 24rpx;
-            color: #999;
-            margin-top: 10rpx;
+            color: #98a3b6;
+            margin-top: 12rpx;
           }
         }
       }
