@@ -177,13 +177,32 @@ export default {
       })
     },
 
-    formatDateTime(d) {
+    // 计算水印布局参数（细竖条 + 两行白字：大号时间 + 小字日期星期），尺寸按图片短边等比缩放
+    buildWatermarkLayout(drawW, drawH, d) {
       const pad = (n) => (n < 10 ? '0' + n : '' + n)
-      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
-        ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())
+      const weekNames = ['日', '一', '二', '三', '四', '五', '六']
+      const timeText = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())
+      const dateText = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) +
+        ' 星期' + weekNames[d.getDay()]
+
+      const base = Math.min(drawW, drawH)
+      const timeFont = Math.max(18, Math.round(base * 0.034))
+      const dateFont = Math.max(12, Math.round(timeFont * 0.58))
+      return {
+        timeText,
+        dateText,
+        timeFont,
+        dateFont,
+        barW: Math.max(2, Math.round(base * 0.004)),
+        gap: Math.round(timeFont * 0.42),
+        marginX: Math.round(base * 0.035),
+        marginBottom: Math.round(base * 0.032),
+        rowGap: Math.round(timeFont * 0.34),
+        shadowOffset: Math.max(1, Math.round(timeFont * 0.045 * 10) / 10)
+      }
     },
 
-    // 压缩照片（最大边1280 + JPEG quality 0.75，单张约150~350KB）并在左下角画时间水印，返回新文件路径
+    // 压缩照片（最大边1280 + JPEG quality 0.75，单张约150~350KB）并在左下角画细竖条时间水印，返回新文件路径
     addTimeWatermark(filePath) {
       return new Promise((resolve, reject) => {
         uni.getImageInfo({
@@ -199,7 +218,7 @@ export default {
             const scale = Math.min(1, 1280 / Math.max(origW, origH))
             const drawW = Math.max(1, Math.round(origW * scale))
             const drawH = Math.max(1, Math.round(origH * scale))
-            const timeText = this.formatDateTime(new Date())
+            const lay = this.buildWatermarkLayout(drawW, drawH, new Date())
 
             this.canvasWidth = drawW
             this.canvasHeight = drawH
@@ -210,28 +229,45 @@ export default {
                   const ctx = uni.createCanvasContext('watermarkCanvas', this)
                   ctx.clearRect(0, 0, drawW, drawH)
                   ctx.drawImage(filePath, 0, 0, drawW, drawH)
+                  if (ctx.setTextBaseline) ctx.setTextBaseline('alphabetic')
 
-                  const fontSize = Math.max(24, Math.round(drawW * 0.045))
-                  ctx.setFontSize(fontSize)
-                  let textWidth = timeText.length * fontSize * 0.62
-                  try {
-                    const m = ctx.measureText(timeText)
-                    if (m && m.width) textWidth = m.width
-                  } catch (e) {
-                    // 用估算宽度兜底
+                  // 左下角位置：日期行基线贴下边距，时间行在其上方
+                  const dateY = drawH - lay.marginBottom
+                  const timeY = dateY - lay.dateFont - lay.rowGap
+                  const barX = lay.marginX
+                  const barTop = timeY - lay.timeFont * 0.8
+                  const barBottom = dateY
+                  const textX = barX + lay.barW + lay.gap
+
+                  // 竖条外圈柔和暗晕（保证白色墙面背景下细竖条也清晰），再画纯白细竖条
+                  ctx.setFillStyle('rgba(0, 0, 0, 0.16)')
+                  ctx.fillRect(barX - 3, barTop - 3, lay.barW + 6, (barBottom - barTop) + 6)
+                  ctx.setFillStyle('rgba(0, 0, 0, 0.28)')
+                  ctx.fillRect(barX - 1.5, barTop - 1.5, lay.barW + 3, (barBottom - barTop) + 3)
+                  ctx.setFillStyle('#ffffff')
+                  ctx.fillRect(barX, barTop, lay.barW, barBottom - barTop)
+
+                  // 白字带两圈偏移柔影，不画黑底框，清爽不挡画面
+                  const drawShadowText = (text, x, y, fontSize, fauxBold) => {
+                    ctx.setFontSize(fontSize)
+                    const dirs = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]
+                    const rings = [
+                      { d: lay.shadowOffset * 2.2, color: 'rgba(0, 0, 0, 0.16)' },
+                      { d: lay.shadowOffset, color: 'rgba(0, 0, 0, 0.38)' }
+                    ]
+                    rings.forEach((ring) => {
+                      ctx.setFillStyle(ring.color)
+                      dirs.forEach((dir) => {
+                        ctx.fillText(text, x + dir[0] * ring.d, y + dir[1] * ring.d)
+                      })
+                    })
+                    ctx.setFillStyle('#ffffff')
+                    ctx.fillText(text, x, y)
+                    if (fauxBold) ctx.fillText(text, x + 0.6, y)
                   }
 
-                  const margin = Math.round(fontSize * 0.45)
-                  const padX = Math.round(fontSize * 0.55)
-                  const barW = Math.round(textWidth) + padX * 2
-                  const barH = Math.round(fontSize * 1.65)
-                  const barX = margin
-                  const barY = drawH - barH - margin
-
-                  ctx.setFillStyle('rgba(0, 0, 0, 0.6)')
-                  ctx.fillRect(barX, barY, barW, barH)
-                  ctx.setFillStyle('#ffffff')
-                  ctx.fillText(timeText, barX + padX, barY + Math.round(barH * 0.68))
+                  drawShadowText(lay.timeText, textX, timeY, lay.timeFont, true)
+                  drawShadowText(lay.dateText, textX, dateY, lay.dateFont, false)
 
                   ctx.draw(false, () => {
                     setTimeout(() => {
