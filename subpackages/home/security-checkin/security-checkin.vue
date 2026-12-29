@@ -1,76 +1,10 @@
 <template>
   <view class="security-checkin-page">
-
-    <!-- 表单内容 -->
     <view class="form-container">
-      <!-- 位置信息卡片 -->
-      <view class="form-card">
-        <view class="card-title">
-          <u-icon name="map" size="20" color="#3b5598"></u-icon>
-          <text>位置信息</text>
-        </view>
-
-        <view class="form-item">
-          <text class="label">位置名称</text>
-          <input
-            class="input"
-            v-model="formData.locationName"
-            placeholder="请输入位置名称"
-            maxlength="50"
-          />
-        </view>
-
-        <view class="form-item">
-          <text class="label">详细地址</text>
-          <input
-            class="input"
-            v-model="formData.address"
-            placeholder="请输入详细地址"
-            maxlength="100"
-          />
-        </view>
-
-        <view class="form-item">
-          <map
-              :zIndex="true"
-              :enable-poi="true"
-              :show-location="true"
-              :enable-overlooking="true"
-              :enable-rotate="true"
-              :show-compass="true"
-              :enable-3D="true"
-              style="width: 100%; height: 300px;"
-              :latitude="formData.latitude"
-              :longitude="formData.longitude"
-          >
-          </map>
-        </view>
-
-        <view class="location-btn" @click="getCurrentLocation">
-          <text>获取当前位置</text>
-        </view>
-      </view>
-
-      <!-- 打卡类型 -->
-      <view class="form-card">
-        <view class="card-title">
-          <u-icon name="grid" size="20" color="#3b5598"></u-icon>
-          <text>打卡类型</text>
-        </view>
-
-        <view class="radio-group">
-          <view
-            class="radio-item"
-            v-for="type in checkinTypes"
-            :key="type.value"
-            @click="selectCheckinType(type.value)"
-          >
-            <view class="radio-icon" :class="{ active: formData.checkinType === type.value }">
-              <view v-if="formData.checkinType === type.value" class="radio-dot"></view>
-            </view>
-            <text class="radio-label">{{ type.label }}</text>
-          </view>
-        </view>
+      <!-- 打卡说明 -->
+      <view class="tips-card">
+        <u-icon name="info-circle" size="18" color="#3b5598"></u-icon>
+        <text class="tips-text">拍照即打卡：上传现场照片即可，照片会自动添加当前时间水印</text>
       </view>
 
       <!-- 图片上传 -->
@@ -78,7 +12,7 @@
         <view class="card-title">
           <u-icon name="camera" size="20" color="#3b5598"></u-icon>
           <text>现场照片</text>
-          <text class="optional">（选填）</text>
+          <text class="required">*</text>
         </view>
 
         <view class="image-upload">
@@ -88,82 +22,73 @@
               v-for="(image, index) in formData.imageUrls"
               :key="index"
             >
-              <image :src="image" mode="aspectFill" class="uploaded-image"></image>
-              <view class="delete-btn" @click="deleteImage(index)">
+              <image
+                :src="image"
+                mode="aspectFill"
+                class="uploaded-image"
+                @click="previewImage(index)"
+              ></image>
+              <view class="delete-btn" @click.stop="deleteImage(index)">
                 <u-icon name="close" size="14" color="#fff"></u-icon>
               </view>
             </view>
 
-            <view class="upload-btn" @click="chooseImage" v-if="formData.imageUrls.length < 3">
+            <view class="upload-btn" @click="chooseImage" v-if="formData.imageUrls.length < maxImages && !uploading">
               <u-icon name="plus" size="40" color="#a9b6cc"></u-icon>
-              <text class="upload-text">添加照片</text>
+              <text class="upload-text">拍照 / 上传</text>
+            </view>
+
+            <view class="upload-btn" v-if="uploading">
+              <u-loading-icon size="28" color="#3b5598"></u-loading-icon>
+              <text class="upload-text">处理中...</text>
             </view>
           </view>
-          <text class="upload-tip">最多可上传3张照片</text>
+          <text class="upload-tip">必传至少 1 张，最多 15 张；照片自动压缩并添加时间水印，点击可预览</text>
         </view>
       </view>
+    </view>
 
-      <!-- 备注 -->
-      <view class="form-card">
-        <view class="card-title">
-          <u-icon name="edit-pen" size="20" color="#3b5598"></u-icon>
-          <text>备注信息</text>
-          <text class="optional">（选填）</text>
-        </view>
+    <!-- 离屏画布：仅用于给照片合成时间水印（移出屏幕外显示，不能 display:none） -->
+    <canvas
+      canvas-id="watermarkCanvas"
+      class="watermark-canvas"
+      :style="{ width: canvasWidth + 'px', height: canvasHeight + 'px' }"
+    ></canvas>
 
-        <textarea
-          class="textarea"
-          v-model="formData.remark"
-          placeholder="请输入备注信息"
-          maxlength="200"
-        ></textarea>
-        <view class="char-count">{{ formData.remark.length }}/200</view>
-      </view>
-
-      <!-- 提交按钮 -->
-      <view class="submit-section">
-        <button class="submit-btn" @click="submitCheckin">
-          <u-icon name="checkmark" size="18" color="#fff" v-if="!loading"></u-icon>
-          <u-loading-icon size="18" color="#fff" v-if="loading"></u-loading-icon>
-          <text>{{ loading ? '提交中...' : '确认打卡' }}</text>
-        </button>
-      </view>
+    <!-- 提交按钮 -->
+    <view class="submit-section">
+      <button class="submit-btn" :disabled="loading || uploading" @click="submitCheckin">
+        <u-icon name="checkmark" size="18" color="#fff" v-if="!loading"></u-icon>
+        <u-loading-icon size="18" color="#fff" v-if="loading"></u-loading-icon>
+        <text>{{ submitButtonText }}</text>
+      </button>
     </view>
   </view>
 </template>
 
 <script>
 import { securityCheckin } from '@/api/list/home'
-import {uploadFile} from "@/api/list/login";
-// import iconPath from '@/static/location.png'
-import {geocoderLocation} from "@/api/list/user";
-import { guardPage } from '@/utils/frontMenu';
+import { uploadFile } from '@/api/list/login'
+import { guardPage } from '@/utils/frontMenu'
+
 export default {
   data() {
     return {
       loading: false,
+      uploading: false,
+      canvasWidth: 300,
+      canvasHeight: 200,
+      maxImages: 15,
       formData: {
-        locationName: '',
-        address: '',
-        longitude: 0,
-        latitude: 0,
-        imageUrls: [],
-        markers: [],
-        // 小区归属由后端按登录用户绑定的房屋自动判定，前端不传
-        communityId: null,
-        checkinType: 1,
-        remark: ''
-      },
-      checkinTypes: [
-        { label: '正常巡逻', value: 1 },
-        { label: '异常情况', value: 2 },
-        { label: '紧急处理', value: 3 }
-      ]
+        imageUrls: []
+      }
     }
   },
   computed: {
-    canSubmit() {
-      return this.formData.locationName.trim() && this.formData.address.trim() && !this.loading
+    submitButtonText() {
+      if (this.loading) return '打卡提交中...'
+      if (this.uploading) return '照片处理中...'
+      return '确认打卡'
     }
   },
   onLoad() {
@@ -176,172 +101,183 @@ export default {
       return
     }
     // 前台菜单权限拦截：非安保/物业角色无该菜单时退回
-    if (!guardPage('/subpackages/home/security-checkin/security-checkin')) {
-      return
-    }
-    this.getCurrentLocation()
-    // let longitude = 106.28847
-    // let latitude = 38.47371
-    // this.formData.longitude = longitude
-    // this.formData.latitude = latitude
-    // this.formData.markers = [{ longitude, latitude, iconPath: iconPath, width: 35, height: 35 }]
+    guardPage('/subpackages/home/security-checkin/security-checkin')
   },
   methods: {
-    getCurrentLocation() {
-      uni.showLoading({title: '获取位置中...'})
-
-      // #ifdef MP-WEIXIN
-      // 先检查用户是否已授权位置权限
-      uni.getSetting({
-        success: (settingRes) => {
-          if (settingRes.authSetting['scope.userLocation'] === false) {
-            // 用户之前拒绝过位置权限，引导用户去设置页面开启
-            uni.hideLoading()
-            uni.showModal({
-              title: '位置权限未开启',
-              content: '需要获取您的位置信息用于打卡记录，请在设置中开启位置权限',
-              confirmText: '去设置',
-              success: (modalRes) => {
-                if (modalRes.confirm) {
-                  uni.openSetting({
-                    success: (openRes) => {
-                      if (openRes.authSetting['scope.userLocation']) {
-                        this.getLocation()
-                      }
-                    }
-                  })
-                }
-              }
-            })
-          } else {
-            // 直接获取位置（会自动请求权限）
-            this.getLocation()
-          }
-        },
-        fail: () => {
-          // 获取设置失败，直接尝试获取位置
-          this.getLocation()
-        }
-      })
-      // #endif
-
-      // #ifdef H5 | WEB
-      this.getLocation()
-      // #endif
-    },
-
-    // 实际获取位置的方法
-    getLocation() {
-      uni.getLocation({
-        type: 'gcj02',
-        success: (res) => {
-          console.log('获取位置成功:', res)
-          let longitude = res.longitude
-          let latitude = res.latitude
-          this.formData.longitude = longitude
-          this.formData.latitude = latitude
-          // 可以根据经纬度逆地理编码获取详细地址
-          this.getAddressByLocation(longitude, latitude)
-          uni.hideLoading()
-          uni.showToast({ title: '位置获取成功', icon: 'success' })
-        },
-        fail: (error) => {
-          console.error('获取位置失败:', error)
-          uni.hideLoading()
-          if (error.errMsg.includes('auth deny')) {
-            // 用户拒绝授权
-            uni.showModal({
-              title: '位置权限被拒绝',
-              content: '需要位置权限才能获取当前位置，您可以手动输入地址信息',
-              showCancel: true,
-              confirmText: '重新授权',
-              cancelText: '手动输入',
-              success: (modalRes) => {
-                if (modalRes.confirm) {
-                  this.getCurrentLocation()
-                }
-              }
-            })
-          } else {
-            // 其他错误
-            uni.showModal({
-              title: '位置获取失败',
-              content: `无法获取当前位置：${error.errMsg || '未知错误'}，请检查定位权限或手动输入地址`,
-              showCancel: false
-            })
-          }
-        }
+    previewImage(index) {
+      uni.previewImage({
+        current: this.formData.imageUrls[index],
+        urls: this.formData.imageUrls
       })
     },
 
-    // 获取详细地址
-    getAddressByLocation(longitude, latitude) {
-      // this.formData.markers = [{ longitude, latitude, iconPath: iconPath, width: 35, height: 35 }]
-      geocoderLocation({ location: latitude + ',' + longitude }).then(res => {
-        let address = res.address || {}
-        let formatted_addresses = res.formatted_addresses || {}
-        this.formData.address = address
-        this.formData.locationName = formatted_addresses.recommend
-      })
+    deleteImage(index) {
+      this.formData.imageUrls.splice(index, 1)
     },
 
-    selectCheckinType(type) {
-      this.formData.checkinType = type
-    },
-
-    // 上传图片
+    // 选择照片 -> 逐张加时间水印 -> 上传
     chooseImage() {
-      const remaining = 3 - this.formData.imageUrls.length
+      if (this.uploading) return
+      const remaining = this.maxImages - this.formData.imageUrls.length
       if (remaining <= 0) {
-        uni.showToast({ title: '最多上传 3 张照片', icon: 'none' })
+        uni.showToast({ title: '最多上传 ' + this.maxImages + ' 张照片', icon: 'none' })
         return
       }
       uni.chooseImage({
         count: remaining,
         sizeType: ['compressed'],
         sourceType: ['camera', 'album'],
-        success: (res) => {
-          let tempFiles = res.tempFiles[0]
-          uploadFile(tempFiles.path, tempFiles).then(res => {
-            let url = res.url
-            this.formData.imageUrls.push(url)
-          })
+        success: async (res) => {
+          let files = []
+          if (res.tempFiles && res.tempFiles.length) {
+            files = res.tempFiles.map(f => (f && f.path ? f.path : f)).filter(Boolean)
+          } else if (res.tempFilePaths) {
+            files = res.tempFilePaths.slice()
+          }
+          if (!files.length) return
+
+          this.uploading = true
+          try {
+            // 共用同一块 canvas，必须串行压缩+加水印+上传，避免多张图同时画互相覆盖
+            for (let i = 0; i < files.length; i++) {
+              const path = files[i]
+              uni.showLoading({ title: '压缩水印 ' + (i + 1) + '/' + files.length, mask: true })
+              let uploadPath = path
+              try {
+                uploadPath = await this.addTimeWatermark(path)
+              } catch (e) {
+                // 极个别机型画布异常时兜底用原图，保证打卡不被卡住
+                console.warn('添加时间水印失败，使用原图:', e)
+                uploadPath = path
+              }
+
+              uni.showLoading({ title: '上传 ' + (i + 1) + '/' + files.length, mask: true })
+              const upRes = await uploadFile(uploadPath)
+              if (upRes && (upRes.code == 200 || upRes.code == '200') && upRes.url) {
+                this.formData.imageUrls.push(upRes.url)
+              } else {
+                uni.hideLoading()
+                uni.showToast({ title: '照片上传失败，请重试', icon: 'none' })
+              }
+            }
+          } catch (err) {
+            console.error('上传照片异常:', err)
+            uni.hideLoading()
+            uni.showToast({ title: '照片上传失败，请重试', icon: 'none' })
+          } finally {
+            uni.hideLoading()
+            this.uploading = false
+          }
         },
         fail: (err) => {
-          console.error('选择照片失败:', err)
+          if (err && err.errMsg && err.errMsg.indexOf('cancel') === -1) {
+            console.error('选择照片失败:', err)
+          }
         }
       })
     },
 
-
-    deleteImage(index) {
-      this.formData.imageUrls.splice(index, 1)
+    formatDateTime(d) {
+      const pad = (n) => (n < 10 ? '0' + n : '' + n)
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+        ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())
     },
 
-    // 提交打卡
+    // 压缩照片（最大边1280 + JPEG quality 0.75，单张约150~350KB）并在左下角画时间水印，返回新文件路径
+    addTimeWatermark(filePath) {
+      return new Promise((resolve, reject) => {
+        uni.getImageInfo({
+          src: filePath,
+          success: (info) => {
+            const origW = info.width
+            const origH = info.height
+            if (!origW || !origH) {
+              reject(new Error('无法读取图片尺寸'))
+              return
+            }
+            // 最大边限制在 1280，避免超大画布导出失败或内存过高
+            const scale = Math.min(1, 1280 / Math.max(origW, origH))
+            const drawW = Math.max(1, Math.round(origW * scale))
+            const drawH = Math.max(1, Math.round(origH * scale))
+            const timeText = this.formatDateTime(new Date())
+
+            this.canvasWidth = drawW
+            this.canvasHeight = drawH
+
+            this.$nextTick(() => {
+              setTimeout(() => {
+                try {
+                  const ctx = uni.createCanvasContext('watermarkCanvas', this)
+                  ctx.clearRect(0, 0, drawW, drawH)
+                  ctx.drawImage(filePath, 0, 0, drawW, drawH)
+
+                  const fontSize = Math.max(24, Math.round(drawW * 0.045))
+                  ctx.setFontSize(fontSize)
+                  let textWidth = timeText.length * fontSize * 0.62
+                  try {
+                    const m = ctx.measureText(timeText)
+                    if (m && m.width) textWidth = m.width
+                  } catch (e) {
+                    // 用估算宽度兜底
+                  }
+
+                  const margin = Math.round(fontSize * 0.45)
+                  const padX = Math.round(fontSize * 0.55)
+                  const barW = Math.round(textWidth) + padX * 2
+                  const barH = Math.round(fontSize * 1.65)
+                  const barX = margin
+                  const barY = drawH - barH - margin
+
+                  ctx.setFillStyle('rgba(0, 0, 0, 0.6)')
+                  ctx.fillRect(barX, barY, barW, barH)
+                  ctx.setFillStyle('#ffffff')
+                  ctx.fillText(timeText, barX + padX, barY + Math.round(barH * 0.68))
+
+                  ctx.draw(false, () => {
+                    setTimeout(() => {
+                      uni.canvasToTempFilePath({
+                        canvasId: 'watermarkCanvas',
+                        x: 0,
+                        y: 0,
+                        width: drawW,
+                        height: drawH,
+                        destWidth: drawW,
+                        destHeight: drawH,
+                        fileType: 'jpg',
+                        quality: 0.75,
+                        success: (r) => resolve(r.tempFilePath),
+                        fail: (err) => reject(err)
+                      }, this)
+                    }, 200)
+                  })
+                } catch (e) {
+                  reject(e)
+                }
+              }, 120)
+            })
+          },
+          fail: (err) => reject(err)
+        })
+      })
+    },
+
+    // 提交打卡（只提交照片列表，不再提交位置/类型/备注）
     submitCheckin() {
-      if (!this.canSubmit) {
-        uni.showToast({title: '请填写必要信息', icon: 'none'})
+      if (this.loading || this.uploading) return
+      if (!this.formData.imageUrls.length) {
+        uni.showToast({ title: '请先上传现场照片', icon: 'none' })
         return
       }
 
       this.loading = true
-
-      const submitData = {
-        ...this.formData,
-        longitude: this.formData.longitude || 0,
-        latitude: this.formData.latitude || 0
-      }
-
-      securityCheckin(submitData)
-        .then(response => {
-          console.log('打卡成功:', response)
-          uni.showToast({ title: '打卡成功', icon: 'success', duration: 2000 })
+      securityCheckin({ imageUrls: this.formData.imageUrls })
+        .then(() => {
+          uni.showToast({ title: '打卡成功', icon: 'success', duration: 1500 })
           setTimeout(() => {
             uni.navigateBack()
-          }, 1500)
+          }, 1200)
         })
-        .catch(error => {
+        .catch((error) => {
           console.error('打卡失败:', error)
           uni.showToast({
             title: '打卡失败，请重试',
@@ -362,13 +298,35 @@ export default {
   min-height: 100vh;
   background: linear-gradient(to right, #e0ecfa 0%, #f4f6f9 50%, #f6f4fc 100%);
 
+  .watermark-canvas {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    pointer-events: none;
+  }
 
   .form-container {
-    padding: 50rpx 30rpx 200rpx 30rpx;
+    padding: 30rpx 30rpx 200rpx 30rpx;
+  }
+
+  .tips-card {
+    display: flex;
+    align-items: center;
+    background: rgba(59, 85, 152, 0.08);
+    border-radius: 16rpx;
+    padding: 22rpx 24rpx;
+    margin-bottom: 26rpx;
+
+    .tips-text {
+      margin-left: 12rpx;
+      font-size: 25rpx;
+      color: #3b5598;
+      line-height: 1.5;
+    }
   }
 
   .form-card {
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.92);
     border-radius: 20rpx;
     padding: 30rpx;
     margin-bottom: 30rpx;
@@ -378,8 +336,8 @@ export default {
     .card-title {
       display: flex;
       align-items: center;
-      margin-bottom: 25rpx;
-      padding-bottom: 15rpx;
+      margin-bottom: 30rpx;
+      padding-bottom: 20rpx;
       border-bottom: 1rpx solid rgba(59, 85, 152, 0.1);
 
       text {
@@ -389,102 +347,9 @@ export default {
         color: #333;
       }
 
-      .optional {
-        margin-left: 10rpx;
-        font-size: 24rpx;
-        color: #999;
-        font-weight: normal;
-      }
-    }
-
-    .form-item {
-      margin-bottom: 25rpx;
-
-      .label {
-        display: block;
-        font-size: 28rpx;
-        color: #333;
-        margin-bottom: 15rpx;
-        font-weight: 500;
-      }
-
-      .input {
-        width: auto;
-        height: 80rpx;
-        background: #f8f9fa;
-        border-radius: 15rpx;
-        padding: 0 20rpx;
-        font-size: 28rpx;
-        color: #333;
-        border: 1rpx solid #e9ecef;
-
-        &:focus {
-          border-color: #3b5598;
-          background: #fff;
-        }
-      }
-    }
-
-    .location-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 80rpx;
-      background: linear-gradient(135deg, #3b5598 0%, #5a7bcd 100%);
-      border-radius: 15rpx;
-      color: white;
-      font-size: 28rpx;
-      transition: all 0.3s ease;
-
-      text {
-        margin-left: 10rpx;
-      }
-
-      &:active {
-        transform: translateY(2rpx);
-        opacity: 0.9;
-      }
-    }
-
-    .radio-group {
-      .radio-item {
-        display: flex;
-        align-items: center;
-        padding: 20rpx 0;
-        border-bottom: 1rpx solid rgba(0, 0, 0, 0.05);
-
-        &:last-child {
-          border-bottom: none;
-        }
-
-        .radio-icon {
-          width: 40rpx;
-          height: 40rpx;
-          border-radius: 50%;
-          border: 2rpx solid #ddd;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-right: 20rpx;
-          transition: all 0.3s ease;
-
-          &.active {
-            border-color: #3b5598;
-            background: #3b5598;
-
-            .radio-dot {
-              width: 20rpx;
-              height: 20rpx;
-              border-radius: 50%;
-              background: white;
-            }
-          }
-        }
-
-        .radio-label {
-          font-size: 28rpx;
-          color: #333;
-        }
+      .required {
+        color: #e64340;
+        margin-left: 6rpx;
       }
     }
 
@@ -492,8 +357,8 @@ export default {
       .image-list {
         display: flex;
         flex-wrap: wrap;
-        gap: 20rpx;
-        margin-bottom: 15rpx;
+        gap: 24rpx;
+        margin-bottom: 20rpx;
 
         .image-item {
           position: relative;
@@ -513,18 +378,19 @@ export default {
             right: 8rpx;
             width: 40rpx;
             height: 40rpx;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.55);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
+            z-index: 2;
           }
         }
 
         .upload-btn {
           width: 200rpx;
           height: 200rpx;
-          border: 2rpx dashed #dbe3f0;
+          border: 2rpx dashed #b8c6e2;
           border-radius: 16rpx;
           display: flex;
           flex-direction: column;
@@ -534,7 +400,7 @@ export default {
 
           .upload-text {
             font-size: 24rpx;
-            color: #98a3b6;
+            color: #7c8ba6;
             margin-top: 12rpx;
           }
         }
@@ -543,31 +409,8 @@ export default {
       .upload-tip {
         font-size: 24rpx;
         color: #999;
+        line-height: 1.5;
       }
-    }
-
-    .textarea {
-      width: auto;
-      min-height: 200rpx;
-      background: #f8f9fa;
-      border-radius: 15rpx;
-      padding: 20rpx;
-      font-size: 28rpx;
-      color: #333;
-      border: 1rpx solid #e9ecef;
-      resize: none;
-
-      &:focus {
-        border-color: #3b5598;
-        background: #fff;
-      }
-    }
-
-    .char-count {
-      text-align: right;
-      font-size: 24rpx;
-      color: #999;
-      margin-top: 10rpx;
     }
   }
 
@@ -597,11 +440,6 @@ export default {
 
       &:disabled {
         opacity: 0.6;
-        transform: none;
-      }
-
-      &:active:not(:disabled) {
-        transform: translateY(2rpx);
       }
 
       text {
