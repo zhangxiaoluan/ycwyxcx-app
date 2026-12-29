@@ -139,7 +139,7 @@ export default {
 
         const params = {
           page: refresh ? 1 : Math.ceil(this.bindingList.length / 10) + 1,
-          pageSize: 10
+          size: 10
         }
 
         const result = await houseBindings(params)
@@ -163,7 +163,7 @@ export default {
             this.bindingList = [...this.bindingList, ...newRecords]
           }
 
-          this.hasMore = newRecords.length >= params.pageSize
+          this.hasMore = newRecords.length >= params.size
         }
       } catch (error) {
         console.error('获取绑定记录失败:', error)
@@ -201,34 +201,38 @@ export default {
 
 
     // 解除绑定
-    async unbindHouse(item) {
-      try {
-        const result = await uni.showModal({
-          title: '确认解绑',
-          content: '确定要解除该房屋绑定吗？',
-          confirmText: '确定',
-          cancelText: '取消'
-        })
-
-        if (result.confirm) {
+    unbindHouse(item) {
+      uni.showModal({
+        title: '确认解绑',
+        content: '确定要解除该房屋绑定吗？',
+        confirmText: '确定',
+        cancelText: '取消',
+        success: async (res) => {
+          if (!res.confirm) return
           uni.showLoading({ title: '处理中...' })
-          // 同样使用 houseBindingsDel 接口进行解绑
-          await houseBindingsDel(item.id)
-          uni.hideLoading()
-          uni.showToast({
-            title: '解绑成功',
-            icon: 'success'
-          })
-          this.loadBindings(true)
+          try {
+            await houseBindingsDel(item.id)
+            uni.hideLoading()
+            // 微信小程序 hideLoading 会关闭同层 toast，延迟一点再弹提示
+            setTimeout(() => {
+              uni.showToast({
+                title: '解绑成功',
+                icon: 'success'
+              })
+            }, 150)
+            this.loadBindings(true)
+          } catch (error) {
+            uni.hideLoading()
+            console.error('解除绑定失败:', error)
+            setTimeout(() => {
+              uni.showToast({
+                title: (error && error.message) || '解绑失败',
+                icon: 'none'
+              })
+            }, 150)
+          }
         }
-      } catch (error) {
-        uni.hideLoading()
-        console.error('解除绑定失败:', error)
-        uni.showToast({
-          title: error.message || '解绑失败',
-          icon: 'none'
-        })
-      }
+      })
     },
 
 

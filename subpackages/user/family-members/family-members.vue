@@ -217,17 +217,22 @@ export default {
         content: `确定要删除 "${member.name}" 吗？`,
         confirmColor: '#f5222d',
         success: async (res) => {
-          if (res.confirm) {
-            uni.showLoading({ title: '删除中...' })
-            try {
-              await deleteFamilyMember(member.id)
-              this.familyMembers.splice(index, 1)
+          if (!res.confirm) return
+          uni.showLoading({ title: '删除中...' })
+          try {
+            await deleteFamilyMember(member.id)
+            this.familyMembers.splice(index, 1)
+            uni.hideLoading()
+            // hideLoading 会关闭同层 toast，延迟后再弹提示
+            setTimeout(() => {
               uni.showToast({ title: '删除成功', icon: 'success' })
-            } catch (err) {
-              uni.showToast({ title: '删除失败', icon: 'none' })
-            } finally {
-              uni.hideLoading()
-            }
+            }, 150)
+          } catch (err) {
+            uni.hideLoading()
+            console.error('删除家庭成员失败:', err)
+            setTimeout(() => {
+              uni.showToast({ title: (err && err.message) || '删除失败', icon: 'none' })
+            }, 150)
           }
         }
       })
@@ -257,20 +262,24 @@ export default {
               id: this.currentMemberId
             }
           }
-          uni.showToast({ title: '更新成功', icon: 'success' })
         } else {
           const res = await addFamilyMember(payload)
           if (res) {
             this.familyMembers.unshift(res)
           }
-          uni.showToast({ title: '添加成功', icon: 'success' })
         }
+        const tip = this.isEditing ? '更新成功' : '添加成功'
         this.showMemberModal = false
+        uni.hideLoading()
+        setTimeout(() => {
+          uni.showToast({ title: tip, icon: 'success' })
+        }, 150)
       } catch (err) {
         console.error('保存失败:', err)
-        uni.showToast({ title: '保存失败', icon: 'none' })
-      } finally {
         uni.hideLoading()
+        setTimeout(() => {
+          uni.showToast({ title: (err && err.message) || '保存失败', icon: 'none' })
+        }, 150)
       }
     },
 

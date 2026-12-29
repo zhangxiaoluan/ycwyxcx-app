@@ -57,7 +57,10 @@ export const sendRequest = (target, config) => {
             result = target.data
             break
         case 'DELETE':
-            target.url = target.url + '/' + target.data
+            // 调用方可能已把 id 拼在 url 里（未传 data），此时不能追加 /undefined
+            if (target.data !== undefined && target.data !== null && target.data !== '') {
+                target.url = target.url + '/' + target.data
+            }
             break
     }
     return new Promise((resolve, reject) => {
@@ -128,7 +131,10 @@ export const wxSendRequest = (target, config) => {
             result = target.data
             break
         case 'DELETE':
-            target.url = target.url + '/' + target.data
+            // 调用方可能已把 id 拼在 url 里（未传 data），此时不能追加 /undefined
+            if (target.data !== undefined && target.data !== null && target.data !== '') {
+                target.url = target.url + '/' + target.data
+            }
             break
     }
     return new Promise((resolve, reject) => {
