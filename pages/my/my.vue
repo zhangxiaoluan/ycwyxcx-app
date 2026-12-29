@@ -94,7 +94,8 @@
 					</view>
 				</view>
 
-        <view class="action-item" @click="goToProperty">
+        <!-- 物业人员统一由 PC 后台「物业员工管理」建档，暂不开放小程序自助申请成为物业；如需恢复将 v-if="false" 去掉即可 -->
+        <view class="action-item" v-if="false" @click="goToProperty">
           <view class="action-icon">
             <u-icon name="kefu-ermai" size="20" color="#3b5598"></u-icon>
           </view>
