@@ -45,7 +45,7 @@
     <view class="points-card" v-if="isLoggedIn">
       <view class="points-main">
         <view class="points-icon">
-          <u-icon name="calendar" size="28" color="#fff"></u-icon>
+          <u-icon name="calendar" size="22" color="#fff"></u-icon>
         </view>
         <view class="points-info">
           <text class="points-title">{{ signStatus.todaySigned ? '今日已签到' : '今日待签到' }}</text>
@@ -133,7 +133,7 @@
         <view class="function-card access" v-if="cardVisible('/subpackages/access/index')" @click="goToAccess">
           <view class="function-icon">
             <view class="icon-bg access-bg">
-              <u-icon name="lock-open" size="28" color="#fff"></u-icon>
+              <u-icon name="lock-open" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/access/index', '开门') }}</text>
@@ -143,7 +143,7 @@
         <view class="function-card repair" v-if="cardVisible('/subpackages/repair/list')" @click="goToRepairs">
           <view class="function-icon">
             <view class="icon-bg repair-bg">
-              <u-icon name="pushpin" size="28" color="#fff"></u-icon>
+              <u-icon name="pushpin" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/repair/list', '报修') }}</text>
@@ -153,7 +153,7 @@
         <view class="function-card notice" v-if="cardVisible('/subpackages/community/notice/notice')" @click="goToNotices">
           <view class="function-icon">
             <view class="icon-bg notice-bg">
-              <u-icon name="bell" size="28" color="#fff"></u-icon>
+              <u-icon name="bell" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/community/notice/notice', '公告') }}</text>
@@ -163,7 +163,7 @@
         <view class="function-card community" v-if="cardVisible('/subpackages/community/activity-list/index')" @click="goToCommunity">
           <view class="function-icon">
             <view class="icon-bg community-bg">
-              <u-icon name="home" size="28" color="#fff"></u-icon>
+              <u-icon name="home" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/community/activity-list/index', '动态') }}</text>
@@ -173,7 +173,7 @@
         <view class="function-card convenience" v-if="cardVisible('/subpackages/convenience/services/index')" @click="goToConvenience">
           <view class="function-icon">
             <view class="icon-bg convenience-bg">
-              <u-icon name="grid" size="28" color="#fff"></u-icon>
+              <u-icon name="grid" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/convenience/services/index', '便民') }}</text>
@@ -183,7 +183,7 @@
         <view class="function-card house" v-if="cardVisible('/subpackages/user/house-binding/house-bindings')" @click="goToHouseBindings">
           <view class="function-icon">
             <view class="icon-bg house-bg">
-              <u-icon name="home" size="28" color="#fff"></u-icon>
+              <u-icon name="home" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/user/house-binding/house-bindings', '房屋') }}</text>
@@ -193,18 +193,17 @@
         <view class="function-card task" v-if="cardVisible('/subpackages/tasks/task-list/task-list')" @click="goToTasks">
           <view class="function-icon">
             <view class="icon-bg task-bg">
-              <u-icon name="list" size="28" color="#fff"></u-icon>
+              <u-icon name="list" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/tasks/task-list/task-list', '任务') }}</text>
           <text class="function-subtitle">互助</text>
         </view>
 
-        <!-- 积分商城暂时隐藏；如需恢复将 v-if="false" 改回 cardVisible('/subpackages/wallet/points-mall/points-mall') -->
-        <view class="function-card mall" v-if="false" @click="goToPointsMall">
+        <view class="function-card mall" v-if="cardVisible('/subpackages/wallet/points-mall/points-mall')" @click="goToPointsMall">
           <view class="function-icon">
             <view class="icon-bg mall-bg">
-              <u-icon name="shopping-cart" size="28" color="#fff"></u-icon>
+              <u-icon name="shopping-cart" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/wallet/points-mall/points-mall', '积分商城') }}</text>
@@ -214,7 +213,7 @@
         <view class="function-card feedback" v-if="cardVisible('/subpackages/community/feedback/feedback')" @click="goToFeedback">
           <view class="function-icon">
             <view class="icon-bg feedback-bg">
-              <u-icon name="edit-pen" size="28" color="#fff"></u-icon>
+              <u-icon name="edit-pen" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/community/feedback/feedback', '反馈') }}</text>
@@ -225,7 +224,7 @@
         <view class="function-card task" v-if="isLoggedIn && cardVisible('/subpackages/home/security-checkin/security-checkin')" @click="goToSecurityCheckin">
           <view class="function-icon">
             <view class="icon-bg task-bg">
-              <u-icon name="map" size="28" color="#fff"></u-icon>
+              <u-icon name="map" size="22" color="#fff"></u-icon>
             </view>
           </view>
           <text class="function-title">{{ menuTitle('/subpackages/home/security-checkin/security-checkin', '安保打卡') }}</text>
@@ -885,9 +884,9 @@ export default {
       min-width: 0;
 
       .points-icon {
-        width: 80rpx;
-        height: 80rpx;
-        border-radius: 24rpx;
+        width: 68rpx;
+        height: 68rpx;
+        border-radius: 20rpx;
         background: linear-gradient(135deg, #ff8f3f, #f56342);
         display: flex;
         align-items: center;
@@ -1163,21 +1162,21 @@ export default {
         flex-direction: column;
         align-items: center;
         min-width: 0;
-        padding: 16rpx 4rpx;
+        padding: 12rpx 4rpx;
         border-radius: 16rpx;
         background: #f6f8fb;
 
         .function-icon {
-          width: 88rpx;
-          height: 88rpx;
+          width: 68rpx;
+          height: 68rpx;
           display: flex;
           align-items: center;
           justify-content: center;
 
           .icon-bg {
-            width: 80rpx;
-            height: 80rpx;
-            border-radius: 24rpx;
+            width: 62rpx;
+            height: 62rpx;
+            border-radius: 18rpx;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1222,8 +1221,8 @@ export default {
 
         .function-title {
           max-width: 100%;
-          margin-top: 12rpx;
-          font-size: 28rpx;
+          margin-top: 10rpx;
+          font-size: 23rpx;
           line-height: 1.2;
           font-weight: 600;
           color: #333;
@@ -1234,8 +1233,8 @@ export default {
 
         .function-subtitle {
           max-width: 100%;
-          margin-top: 6rpx;
-          font-size: 24rpx;
+          margin-top: 4rpx;
+          font-size: 20rpx;
           line-height: 1.2;
           color: #8a94a6;
           white-space: nowrap;

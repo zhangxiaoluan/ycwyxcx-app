@@ -58,8 +58,7 @@
 				</view>
 
 				<!-- 积分管理 -->
-				<!-- 积分商城暂时隐藏；如需恢复将 v-if="false" 改回 hasMenu('/subpackages/wallet/points-mall/points-mall') -->
-				<view class="service-card" v-if="false" @click="goToShopping">
+				<view class="service-card" v-if="hasMenu('/subpackages/wallet/points-mall/points-mall')" @click="goToShopping">
 					<view class="service-icon shopping">
 						<u-icon name="shopping-cart" size="28" color="#d33c21"></u-icon>
 					</view>
