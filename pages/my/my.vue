@@ -36,7 +36,7 @@
 		<!-- 我的服务网格 -->
 		<view class="services-section">
 			<view class="section-title">我的服务</view>
-			<view class="services-grid">
+			<view class="services-grid" :style="{ gridTemplateColumns: 'repeat(' + serviceColumns + ', 1fr)' }">
 					<!-- 房屋信息绑定 -->
 					<view class="service-card" v-if="hasMenu('/subpackages/user/house-binding/house-bindings')" @click="goToHouseBinding">
 						<view class="service-icon house-binding">
@@ -58,7 +58,7 @@
 				</view>
 
 				<!-- 积分管理 -->
-				<view class="service-card" v-if="hasMenu('/subpackages/wallet/points-mall/points-mall')" @click="goToShopping">
+				<view class="service-card" v-if="showPointsMall" @click="goToShopping">
 					<view class="service-icon shopping">
 						<u-icon name="shopping-cart" size="28" color="#d33c21"></u-icon>
 					</view>
@@ -111,7 +111,8 @@
           <u-icon name="arrow-right" size="14" color="#ccc"></u-icon>
         </view>
 
-				<view class="action-item" v-if="hasMenu('/subpackages/settings/settings/settings')" @click="goToSettings">
+				<!-- 设置入口暂时隐藏；如需恢复将 v-if="false" 改回 hasMenu('/subpackages/settings/settings/settings') -->
+				<view class="action-item" v-if="false" @click="goToSettings">
 					<view class="action-icon">
 						<u-icon name="setting" size="20" color="#3b5598"></u-icon>
 					</view>
@@ -223,7 +224,20 @@ import { refreshFrontMenus, hasMenu, menuTitle as getMenuTitle } from '@/utils/f
         },
 				// 签到弹窗相关
 				showSignModal: false,
+
+				// 积分商城暂时隐藏；如需恢复改为 true（列数会自动跟随卡片数量调整）
+				showPointsMall: false,
 			}
+		},
+		computed: {
+			// 我的服务列数跟随可见卡片数量，铺满一行不留空洞
+			serviceColumns() {
+				let n = 0
+				if (this.showPointsMall) n++
+				if (this.hasMenu('/subpackages/user/house-binding/house-bindings')) n++
+				if (this.hasMenu('/subpackages/user/family-members/family-members')) n++
+				return Math.max(n, 1)
+			},
 		},
 		onLoad() {},
 		onShow() {
@@ -454,7 +468,7 @@ refreshFrontMenus().catch(() => {})
 		.user-header {
 			position: relative;
 			z-index: 1;
-			padding: 50rpx 35rpx 35rpx;
+			padding: 40rpx 35rpx 16rpx;
 
 			//background: linear-gradient(180deg, #c1e0ff 0%, #f4f6f9 100%);
 			.user-info {
@@ -498,8 +512,8 @@ refreshFrontMenus().catch(() => {})
 			.stats-info {
 				display: flex;
 				justify-content: space-around;
-				padding: 24rpx 0;
-				margin-top: 20rpx;
+				padding: 14rpx 0;
+				margin-top: 12rpx;
 				gap: 30rpx;
 
 				.stat-item {
@@ -507,7 +521,7 @@ refreshFrontMenus().catch(() => {})
 					flex-direction: column;
 					align-items: center;
 					flex: 1;
-					padding: 20rpx;
+					padding: 16rpx;
 					transition: all 0.3s ease;
 					background: linear-gradient(50deg, #e5e0f175 0%, #f5f4fb 50%, #e3ecf8 100%);
 					border-radius: 40rpx;
@@ -564,12 +578,12 @@ refreshFrontMenus().catch(() => {})
 				font-size: 32rpx;
 				font-weight: 600;
 				color: #2c3e50;
-				margin-bottom: 24rpx;
+				margin-bottom: 16rpx;
 			}
 
 			.services-grid {
 				display: grid;
-				grid-template-columns: 1fr 1fr 1fr 1fr;
+				/* 列数由 serviceColumns 计算属性内联控制 */
 
 				.service-card {
 					transition: all 0.3s ease;
@@ -584,13 +598,12 @@ refreshFrontMenus().catch(() => {})
 					}
 
 					.service-icon {
-						width: 40rpx;
-						height: 40rpx;
-						border-radius: 20rpx;
+						width: 72rpx;
+						height: 72rpx;
+						border-radius: 22rpx;
 						display: flex;
 						align-items: center;
 						justify-content: center;
-						padding: 20rpx;
 
 						&.personal-info {
 							background: rgba(59, 85, 152, 0.1);
@@ -617,13 +630,13 @@ refreshFrontMenus().catch(() => {})
 
 					.service-title {
 						display: block;
-						font-size: 25rpx;
+						font-size: 26rpx;
 						color: #2c3e50;
 						line-height: 1.2;
 						text-align: center;
 						word-wrap: break-word;
 						word-break: break-all;
-						padding: 20rpx 0;
+						padding: 8rpx 0 10rpx;
 					}
 
 
@@ -663,7 +676,7 @@ refreshFrontMenus().catch(() => {})
 				font-size: 30rpx;
 				font-weight: 600;
 				color: #2c3e50;
-				margin-bottom: 40rpx;
+				margin-bottom: 20rpx;
 			}
 
 			.action-list {
@@ -676,7 +689,7 @@ refreshFrontMenus().catch(() => {})
 				.action-item {
 					display: flex;
 					align-items: center;
-					padding: 28rpx 30rpx;
+					padding: 22rpx 26rpx;
 					border-bottom: 1rpx solid rgba(112, 82, 164, 0.05);
 					transition: background-color 0.2s;
 

@@ -139,10 +139,22 @@ export default {
       let detail = e.detail || {}
       // 处理微信选择头像
       if (detail.avatarUrl) {
-        this.userInfo.avatar = e.detail.avatarUrl
+        // #ifdef MP-WEIXIN
+        // 微信临时文件只在当前会话有效，必须上传文件服务器换取永久 URL，
+        // 否则存进后端的头像路径很快失效、我的页面头像空白
+        uploadFile(detail.avatarUrl).then(res => {
+          if (res && res.url) {
+            this.userInfo.avatar = res.url
+          } else {
+            uni.showToast({ title: '头像上传失败', icon: 'none' })
+          }
+        }).catch(() => {
+          uni.showToast({ title: '头像上传失败', icon: 'none' })
+        })
+        // #endif
       }
-
       // #ifdef H5 | WEB
+      this.userInfo.avatar = detail.avatarUrl
       uni.chooseImage({
         count: 1,
         sizeType: ['compressed'],
