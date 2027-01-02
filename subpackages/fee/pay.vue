@@ -51,7 +51,7 @@
 
 				<view
 					v-for="bill in group.bills"
-					:key="String(bill.id)"
+					:key="bill.id"
 					class="bill-card"
 					:class="{ checked: isSelected(bill) }"
 					@click="toggleBill(bill)"
@@ -121,7 +121,7 @@
 					</view>
 					<view class="sheet-divider"></view>
 					<scroll-view scroll-y class="month-scroll">
-						<view v-for="item in payModalBills" :key="String(item.id)" class="sheet-bill-row">
+						<view v-for="item in payModalBills" :key="item.id" class="sheet-bill-row">
 							<view class="dot"></view>
 							<view class="sheet-bill-left">
 								<text class="sheet-month">{{ monthRange(item) }}</text>
@@ -138,7 +138,9 @@
 				<view class="pay-channel-row">
 					<text class="channel-label">支付方式</text>
 					<view class="channel-right">
-						<view class="wx-badge"><text class="wx-yen">¥</text></view>
+						<view class="wx-icon-wrap">
+							<u-icon name="weixin-fill" size="20" color="#07C160"></u-icon>
+						</view>
 						<text class="channel-name">微信支付</text>
 					</view>
 				</view>
@@ -938,23 +940,13 @@
 		align-items: center;
 	}
 
-	.wx-badge {
-		width: 36rpx;
-		height: 36rpx;
-		border-radius: 50%;
-		background: #07c160;
+	.wx-icon-wrap {
+		width: 40rpx;
+		height: 40rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		margin-right: 12rpx;
-	}
-
-	.wx-yen {
-		color: #ffffff;
-		font-size: 22rpx;
-		font-weight: 700;
-		line-height: 36rpx;
-		height: 36rpx;
 	}
 
 	.channel-name {
